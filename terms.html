@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:;">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Terms of Service for EdmaCrypt (com.edmacrypt.vault), offline file encryption software.">
+<title>Terms of Service — EdmaCrypt</title>
+<style>
+  :root {
+    --bg: #000000;
+    --surface: #141416;
+    --surface-2: #1c1c1e;
+    --surface-3: #2c2c2e;
+    --border: rgba(255, 255, 255, 0.10);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #f5f5f7;
+    --text-2: rgba(235, 235, 245, 0.68);
+    --text-3: rgba(235, 235, 245, 0.42);
+    --blue: #0a84ff;
+    --blue-soft: rgba(10, 132, 255, 0.15);
+    --green: #30d158;
+    --green-soft: rgba(48, 209, 88, 0.14);
+    --orange: #ff9f0a;
+    --orange-soft: rgba(255, 159, 10, 0.14);
+    --radius-xl: 22px;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --max-w: 880px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.6;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background:
+      radial-gradient(900px 420px at 50% -120px, rgba(10, 132, 255, 0.14), transparent 70%),
+      var(--bg);
+  }
+
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Header / Nav */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(0, 0, 0, 0.84);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-inner {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 1.08rem;
+    letter-spacing: -0.02em;
+  }
+  .brand:hover { text-decoration: none; opacity: 0.92; }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: linear-gradient(145deg, #1c1c1e 0%, #0d0d0f 100%);
+    border: 1px solid var(--border-strong);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .brand-mark svg { width: 17px; height: 17px; }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .nav-links a {
+    color: var(--text-2);
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: color 0.15s;
+  }
+  .nav-links a:hover, .nav-links a.active {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px;
+  }
+
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .lang-btn.active {
+    background: var(--blue);
+    color: #fff;
+  }
+
+  /* Main Container */
+  main {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 40px 20px 64px;
+  }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    padding: 20px 0 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .hero-icon {
+    width: 76px;
+    height: 76px;
+    border-radius: 20px;
+    background: linear-gradient(155deg, #252529 0%, #101012 100%);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hero-icon svg { width: 42px; height: 42px; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--green);
+    background: var(--green-soft);
+    border: 1px solid rgba(48, 209, 88, 0.28);
+  }
+
+  .pill-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px rgba(48, 209, 88, 0.7);
+  }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 2.85rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  .hero-sub {
+    max-width: 620px;
+    font-size: 1.06rem;
+    color: var(--text-2);
+    line-height: 1.55;
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: var(--radius-md);
+    font-size: 0.94rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    transition: opacity 0.15s, background 0.15s, border-color 0.15s;
+  }
+  .btn:hover { text-decoration: none; opacity: 0.92; }
+
+  .btn-primary {
+    background: var(--blue);
+    color: #fff;
+  }
+
+  .btn-secondary {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .btn-muted {
+    background: var(--surface);
+    color: var(--text-2);
+    border-color: var(--border);
+    cursor: default;
+  }
+
+  /* Grid & Cards */
+  .section { margin-top: 44px; }
+
+  .section-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 14px;
+  }
+
+  .card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .card-tag {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--blue);
+  }
+
+  .card h3 {
+    font-size: 1.04rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .card p {
+    font-size: 0.9rem;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+
+  /* Spec Table */
+  .spec-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .spec-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .spec-row:last-child { border-bottom: none; }
+
+  .spec-k {
+    font-size: 0.9rem;
+    color: var(--text-2);
+  }
+
+  .spec-v {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    text-align: right;
+  }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86em;
+    background: var(--surface-3);
+    color: var(--text);
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  /* Legal Prose */
+  .doc-head {
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+
+  .doc-meta {
+    margin-top: 8px;
+    font-size: 0.88rem;
+    color: var(--text-3);
+  }
+
+  .callout {
+    background: var(--green-soft);
+    border: 1px solid rgba(48, 209, 88, 0.28);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    margin-bottom: 28px;
+    font-size: 0.94rem;
+    color: var(--text);
+  }
+
+  .callout-warn {
+    background: var(--orange-soft);
+    border: 1px solid rgba(255, 159, 10, 0.30);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    margin-bottom: 28px;
+    font-size: 0.94rem;
+    color: var(--text);
+  }
+
+  .prose h2 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    margin: 28px 0 10px;
+    color: var(--text);
+  }
+
+  .prose p {
+    font-size: 0.95rem;
+    color: var(--text-2);
+    margin-bottom: 12px;
+  }
+
+  .prose ul {
+    padding-left: 20px;
+    margin-bottom: 14px;
+    color: var(--text-2);
+    font-size: 0.95rem;
+  }
+
+  .prose li { margin-bottom: 6px; }
+  .prose strong { color: var(--text); }
+
+  /* Footer */
+  .site-footer {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 24px 20px;
+  }
+
+  .footer-inner {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+    color: var(--text-3);
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .footer-links a { color: var(--text-2); }
+  .footer-links a:hover { color: var(--text); }
+
+  /* Language visibility */
+  [data-lang="ru"] { display: none; }
+  html.lang-ru [data-lang="en"] { display: none; }
+  html.lang-ru [data-lang="ru"] { display: block; }
+  span[data-lang="ru"], a[data-lang="ru"] { display: none; }
+  html.lang-ru span[data-lang="en"], html.lang-ru a[data-lang="en"] { display: none; }
+  html.lang-ru span[data-lang="ru"], html.lang-ru a[data-lang="ru"] { display: inline; }
+
+  @media (max-width: 600px) {
+    main { padding: 28px 16px 48px; }
+    .spec-row { flex-direction: column; gap: 4px; }
+    .spec-v { text-align: left; }
+    .nav-links { gap: 12px; }
+  }
+</style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="edmaMetal" x1="32" y1="8" x2="32" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f2f2f7"/>
+      <stop offset="100%" stop-color="#8e8e93"/>
+    </linearGradient>
+    <linearGradient id="edmaShackle" x1="32" y1="8" x2="32" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e5e5ea"/>
+      <stop offset="100%" stop-color="#aeaeb2"/>
+    </linearGradient>
+  </defs>
+  <path d="M21 29V20.5C21 14.15 25.92 9 32 9C38.08 9 43 14.15 43 20.5V29" stroke="url(#edmaShackle)" stroke-width="6" stroke-linecap="butt"/>
+  <rect x="13" y="27" width="38" height="28" rx="7.5" fill="url(#edmaMetal)"/>
+  <circle cx="32" cy="39" r="3.5" fill="#1c1c1e"/>
+  <rect x="30.25" y="40.5" width="3.5" height="7" rx="1.75" fill="#1c1c1e"/>
+</svg></span>
+        <span>EdmaCrypt</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="./index.html"><span data-lang="en">Overview</span><span data-lang="ru">Обзор</span></a>
+        <a href="./privacy.html"><span data-lang="en">Privacy</span><span data-lang="ru">Конфиденциальность</span></a>
+        <a href="./terms.html" class="active"><span data-lang="en">Terms</span><span data-lang="ru">Условия</span></a>
+        <a href="https://github.com/edmacrypt" rel="noopener noreferrer">GitHub</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button class="lang-btn active" id="langEn" type="button" aria-pressed="true">EN</button>
+          <button class="lang-btn" id="langRu" type="button" aria-pressed="false">RU</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="doc-head">
+      <h1 data-lang="en">Terms of Service</h1>
+      <h1 data-lang="ru">Условия использования</h1>
+      <div class="doc-meta">
+        <span data-lang="en">Effective date: December 5, 2026 • Application: EdmaCrypt (<code>com.edmacrypt.vault</code>)</span>
+        <span data-lang="ru">Дата вступления в силу: 5 декабря 2026 г. • Приложение: EdmaCrypt (<code>com.edmacrypt.vault</code>)</span>
+      </div>
+    </div>
+
+    <div class="callout-warn">
+      <div data-lang="en"><strong>Important — No Password or Keyfile Recovery:</strong> EdmaCrypt operates strictly offline without servers or backdoors. If you forget your master password or lose/alter your Keyfile, your encrypted files cannot be recovered by the developer or anyone else.</div>
+      <div data-lang="ru"><strong>Важно — Восстановление пароля и Keyfile невозможно:</strong> EdmaCrypt работает строго локально, без серверов и бэкдоров. Если вы забудете мастер-пароль или потеряете/измените Keyfile, расшифровать ваши файлы не сможет никто, включая разработчика.</div>
+    </div>
+
+    <article class="prose" data-lang="en">
+      <h2>1. Acceptance of Terms</h2>
+      <p>By downloading, installing, or using <strong>EdmaCrypt</strong> (the Android application <code>com.edmacrypt.vault</code>, the standalone offline HTML tool, or the website <code>https://edmacrypt.github.io/</code>), you agree to these Terms of Service. If you do not agree, do not use the software.</p>
+
+      <h2>2. Nature of the Software &amp; User Responsibility</h2>
+      <p>EdmaCrypt is a local cryptographic utility designed to encrypt and decrypt files on your own device. You are solely responsible for:</p>
+      <ul>
+        <li>Choosing a strong master password and keeping it secure.</li>
+        <li>Maintaining safe, verified backups of any Keyfile and important encrypted containers before deleting original files.</li>
+        <li>Testing decryption of your encrypted archives before relying on them as your sole backup.</li>
+      </ul>
+
+      <h2>3. No Recovery Mechanism</h2>
+      <p>Because EdmaCrypt never transmits passwords, keys, or files over the internet, the developer has <strong>zero technical ability</strong> to reset passwords, recover lost Keyfiles, or decrypt corrupted files.</p>
+
+      <h2>4. Lawful Use &amp; Export Compliance</h2>
+      <p>You agree to use EdmaCrypt only for lawful purposes and in compliance with all applicable local, national, and international laws, including any regulations governing the import, export, or use of encryption software in your jurisdiction.</p>
+
+      <h2>5. Distribution, Updates &amp; Optional Paid Features</h2>
+      <p>Core encryption features may be distributed free of charge. If optional paid features or license keys are offered via Google Play, purchases, billing, taxes, and refunds are governed by the Google Play Terms of Service and Google Play refund policies.</p>
+
+      <h2>6. Disclaimer of Warranties</h2>
+      <p>EdmaCrypt is provided <strong>“AS IS”</strong> and <strong>“AS AVAILABLE”</strong>, without warranty of any kind, express or implied, including but not limited to implied warranties of merchantability, fitness for a particular purpose, or non-infringement. While we follow recognized cryptographic practices, no software can be guaranteed completely free of defects.</p>
+
+      <h2>7. Limitation of Liability</h2>
+      <p>To the maximum extent permitted by applicable law, the developer of EdmaCrypt shall not be liable for any direct, indirect, incidental, special, consequential, or punitive damages, including loss of data, loss of profits, or business interruption arising out of the use or inability to use the software—including loss of access due to forgotten passwords, lost Keyfiles, or device failure.</p>
+
+      <h2>8. Changes to These Terms</h2>
+      <p>We may update these Terms of Service from time to time. Updated terms will be posted on this page with a new effective date. Continued use of EdmaCrypt after changes take effect constitutes acceptance of the updated terms.</p>
+
+      <h2>9. Contact</h2>
+      <p>Questions about these Terms of Service can be sent to <a href="mailto:edmacrypt@proton.me">edmacrypt@proton.me</a>.</p>
+    </article>
+
+    <article class="prose" data-lang="ru">
+      <h2>1. Принятие условий</h2>
+      <p>Скачивая, устанавливая или используя <strong>EdmaCrypt</strong> (Android-приложение <code>com.edmacrypt.vault</code>, автономный офлайн HTML-инструмент или сайт <code>https://edmacrypt.github.io/</code>), вы соглашаетесь с настоящими Условиями использования. Если вы не согласны с ними, прекратите использование программы.</p>
+
+      <h2>2. Назначение программы и ответственность пользователя</h2>
+      <p>EdmaCrypt — это локальная криптографическая утилита для шифрования и расшифровки файлов на вашем устройстве. Вы несёте полную ответственность за:</p>
+      <ul>
+        <li>выбор надёжного мастер-пароля и его сохранность;</li>
+        <li>создание резервных копий файла-ключа (Keyfile) и важных зашифрованных контейнеров до удаления исходных файлов;</li>
+        <li>проверку успешной расшифровки созданного контейнера перед тем, как полагаться на него как на единственную копию данных.</li>
+      </ul>
+
+      <h2>3. Отсутствие возможности восстановления</h2>
+      <p>Поскольку EdmaCrypt не передаёт пароли, ключи и файлы через интернет, у разработчика <strong>технически отсутствует возможность</strong> сбросить пароль, восстановить утерянный Keyfile или расшифровать повреждённый контейнер.</p>
+
+      <h2>4. Законное использование и экспортные правила</h2>
+      <p>Вы обязуетесь использовать EdmaCrypt исключительно в законных целях и соблюдать применимые местные и международные нормы права, включая правила использования, ввоза и вывоза криптографического программного обеспечения в вашей юрисдикции.</p>
+
+      <h2>5. Распространение и платные функции</h2>
+      <p>Базовые возможности шифрования могут предоставляться бесплатно. В случае предложения дополнительных платных функций или лицензионных ключей через Google Play оплата, налоги и возврат средств регулируются Условиями использования и политикой возвратов Google Play.</p>
+
+      <h2>6. Отказ от гарантий</h2>
+      <p>Программа EdmaCrypt предоставляется на условиях <strong>«КАК ЕСТЬ» («AS IS»)</strong> и <strong>«ПО МЕРЕ ДОСТУПНОСТИ»</strong>, без каких-либо явных или подразумеваемых гарантий, включая гарантии пригодности для конкретной цели или отсутствия ошибок.</p>
+
+      <h2>7. Ограничение ответственности</h2>
+      <p>В максимальной степени, допустимой применимым законодательством, разработчик EdmaCrypt не несёт ответственности за любые прямые или косвенные убытки, упущенную выгоду или потерю данных, возникшие вследствие использования или невозможности использования программы, включая утрату доступа из-за забытого пароля, утери Keyfile или сбоя устройства.</p>
+
+      <h2>8. Изменение условий</h2>
+      <p>Настоящие Условия могут обновляться. Актуальная редакция публикуется на этой странице с указанием даты вступления в силу. Продолжение использования EdmaCrypt означает согласие с обновлёнными условиями.</p>
+
+      <h2>9. Контакты</h2>
+      <p>По вопросам, касающимся данных Условий, обращайтесь по адресу <a href="mailto:edmacrypt@proton.me">edmacrypt@proton.me</a>.</p>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <span data-lang="en">© 2026 EdmaCrypt. 100% local file encryption.</span>
+        <span data-lang="ru">© 2026 EdmaCrypt. 100% локальное шифрование файлов.</span>
+      </div>
+      <div class="footer-links">
+        <a href="./privacy.html"><span data-lang="en">Privacy Policy</span><span data-lang="ru">Политика конфиденциальности</span></a>
+        <a href="./terms.html"><span data-lang="en">Terms of Service</span><span data-lang="ru">Условия использования</span></a>
+        <a href="mailto:edmacrypt@proton.me">edmacrypt@proton.me</a>
+      </div>
+    </div>
+  </footer>
+
+<script>
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  const btnEn = document.getElementById('langEn');
+  const btnRu = document.getElementById('langRu');
+
+  function setLang(lang) {
+    const isRu = lang === 'ru';
+    root.classList.toggle('lang-ru', isRu);
+    root.setAttribute('lang', isRu ? 'ru' : 'en');
+    btnEn.classList.toggle('active', !isRu);
+    btnRu.classList.toggle('active', isRu);
+    btnEn.setAttribute('aria-pressed', String(!isRu));
+    btnRu.setAttribute('aria-pressed', String(isRu));
+  }
+
+  btnEn.addEventListener('click', () => setLang('en'));
+  btnRu.addEventListener('click', () => setLang('ru'));
+
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get('lang');
+    if (q === 'ru' || q === 'en') {
+      setLang(q);
+    } else {
+      setLang('en');
+    }
+  } catch (_) {
+    setLang('en');
+  }
+})();
+</script>
+
+</body>
+</html>

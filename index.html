@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:;">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="100% offline file encryption for Android and desktop browsers. XChaCha20-Poly1305 + AES-256-GCM cascade, 512-bit Keyfile, zero network access.">
+<title>EdmaCrypt — Offline File Encryption</title>
+<style>
+  :root {
+    --bg: #000000;
+    --surface: #141416;
+    --surface-2: #1c1c1e;
+    --surface-3: #2c2c2e;
+    --border: rgba(255, 255, 255, 0.10);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #f5f5f7;
+    --text-2: rgba(235, 235, 245, 0.68);
+    --text-3: rgba(235, 235, 245, 0.42);
+    --blue: #0a84ff;
+    --blue-soft: rgba(10, 132, 255, 0.15);
+    --green: #30d158;
+    --green-soft: rgba(48, 209, 88, 0.14);
+    --orange: #ff9f0a;
+    --orange-soft: rgba(255, 159, 10, 0.14);
+    --radius-xl: 22px;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --max-w: 880px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.6;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background:
+      radial-gradient(900px 420px at 50% -120px, rgba(10, 132, 255, 0.14), transparent 70%),
+      var(--bg);
+  }
+
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Header / Nav */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(0, 0, 0, 0.84);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-inner {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 1.08rem;
+    letter-spacing: -0.02em;
+  }
+  .brand:hover { text-decoration: none; opacity: 0.92; }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: linear-gradient(145deg, #1c1c1e 0%, #0d0d0f 100%);
+    border: 1px solid var(--border-strong);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .brand-mark svg { width: 17px; height: 17px; }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .nav-links a {
+    color: var(--text-2);
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: color 0.15s;
+  }
+  .nav-links a:hover, .nav-links a.active {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px;
+  }
+
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .lang-btn.active {
+    background: var(--blue);
+    color: #fff;
+  }
+
+  /* Main Container */
+  main {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 40px 20px 64px;
+  }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    padding: 20px 0 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .hero-icon {
+    width: 76px;
+    height: 76px;
+    border-radius: 20px;
+    background: linear-gradient(155deg, #252529 0%, #101012 100%);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hero-icon svg { width: 42px; height: 42px; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--green);
+    background: var(--green-soft);
+    border: 1px solid rgba(48, 209, 88, 0.28);
+  }
+
+  .pill-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px rgba(48, 209, 88, 0.7);
+  }
+
+  h1 {
+    font-size: clamp(2rem, 5vw, 2.85rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+
+  .hero-sub {
+    max-width: 620px;
+    font-size: 1.06rem;
+    color: var(--text-2);
+    line-height: 1.55;
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: var(--radius-md);
+    font-size: 0.94rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    transition: opacity 0.15s, background 0.15s, border-color 0.15s;
+  }
+  .btn:hover { text-decoration: none; opacity: 0.92; }
+
+  .btn-primary {
+    background: var(--blue);
+    color: #fff;
+  }
+
+  .btn-secondary {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+
+  .btn-muted {
+    background: var(--surface);
+    color: var(--text-2);
+    border-color: var(--border);
+    cursor: default;
+  }
+
+  /* Grid & Cards */
+  .section { margin-top: 44px; }
+
+  .section-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 14px;
+  }
+
+  .card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .card-tag {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--blue);
+  }
+
+  .card h3 {
+    font-size: 1.04rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .card p {
+    font-size: 0.9rem;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+
+  /* Spec Table */
+  .spec-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .spec-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .spec-row:last-child { border-bottom: none; }
+
+  .spec-k {
+    font-size: 0.9rem;
+    color: var(--text-2);
+  }
+
+  .spec-v {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    text-align: right;
+  }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86em;
+    background: var(--surface-3);
+    color: var(--text);
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  /* Legal Prose */
+  .doc-head {
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+
+  .doc-meta {
+    margin-top: 8px;
+    font-size: 0.88rem;
+    color: var(--text-3);
+  }
+
+  .callout {
+    background: var(--green-soft);
+    border: 1px solid rgba(48, 209, 88, 0.28);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    margin-bottom: 28px;
+    font-size: 0.94rem;
+    color: var(--text);
+  }
+
+  .callout-warn {
+    background: var(--orange-soft);
+    border: 1px solid rgba(255, 159, 10, 0.30);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    margin-bottom: 28px;
+    font-size: 0.94rem;
+    color: var(--text);
+  }
+
+  .prose h2 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    margin: 28px 0 10px;
+    color: var(--text);
+  }
+
+  .prose p {
+    font-size: 0.95rem;
+    color: var(--text-2);
+    margin-bottom: 12px;
+  }
+
+  .prose ul {
+    padding-left: 20px;
+    margin-bottom: 14px;
+    color: var(--text-2);
+    font-size: 0.95rem;
+  }
+
+  .prose li { margin-bottom: 6px; }
+  .prose strong { color: var(--text); }
+
+  /* Footer */
+  .site-footer {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 24px 20px;
+  }
+
+  .footer-inner {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+    color: var(--text-3);
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .footer-links a { color: var(--text-2); }
+  .footer-links a:hover { color: var(--text); }
+
+  /* Language visibility */
+  [data-lang="ru"] { display: none; }
+  html.lang-ru [data-lang="en"] { display: none; }
+  html.lang-ru [data-lang="ru"] { display: block; }
+  span[data-lang="ru"], a[data-lang="ru"] { display: none; }
+  html.lang-ru span[data-lang="en"], html.lang-ru a[data-lang="en"] { display: none; }
+  html.lang-ru span[data-lang="ru"], html.lang-ru a[data-lang="ru"] { display: inline; }
+
+  @media (max-width: 600px) {
+    main { padding: 28px 16px 48px; }
+    .spec-row { flex-direction: column; gap: 4px; }
+    .spec-v { text-align: left; }
+    .nav-links { gap: 12px; }
+  }
+</style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="edmaMetal" x1="32" y1="8" x2="32" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f2f2f7"/>
+      <stop offset="100%" stop-color="#8e8e93"/>
+    </linearGradient>
+    <linearGradient id="edmaShackle" x1="32" y1="8" x2="32" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e5e5ea"/>
+      <stop offset="100%" stop-color="#aeaeb2"/>
+    </linearGradient>
+  </defs>
+  <path d="M21 29V20.5C21 14.15 25.92 9 32 9C38.08 9 43 14.15 43 20.5V29" stroke="url(#edmaShackle)" stroke-width="6" stroke-linecap="butt"/>
+  <rect x="13" y="27" width="38" height="28" rx="7.5" fill="url(#edmaMetal)"/>
+  <circle cx="32" cy="39" r="3.5" fill="#1c1c1e"/>
+  <rect x="30.25" y="40.5" width="3.5" height="7" rx="1.75" fill="#1c1c1e"/>
+</svg></span>
+        <span>EdmaCrypt</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="./index.html" class="active"><span data-lang="en">Overview</span><span data-lang="ru">Обзор</span></a>
+        <a href="./privacy.html"><span data-lang="en">Privacy</span><span data-lang="ru">Конфиденциальность</span></a>
+        <a href="./terms.html"><span data-lang="en">Terms</span><span data-lang="ru">Условия</span></a>
+        <a href="https://github.com/edmacrypt" rel="noopener noreferrer">GitHub</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button class="lang-btn active" id="langEn" type="button" aria-pressed="true">EN</button>
+          <button class="lang-btn" id="langRu" type="button" aria-pressed="false">RU</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-icon"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="edmaMetal" x1="32" y1="8" x2="32" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f2f2f7"/>
+      <stop offset="100%" stop-color="#8e8e93"/>
+    </linearGradient>
+    <linearGradient id="edmaShackle" x1="32" y1="8" x2="32" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e5e5ea"/>
+      <stop offset="100%" stop-color="#aeaeb2"/>
+    </linearGradient>
+  </defs>
+  <path d="M21 29V20.5C21 14.15 25.92 9 32 9C38.08 9 43 14.15 43 20.5V29" stroke="url(#edmaShackle)" stroke-width="6" stroke-linecap="butt"/>
+  <rect x="13" y="27" width="38" height="28" rx="7.5" fill="url(#edmaMetal)"/>
+  <circle cx="32" cy="39" r="3.5" fill="#1c1c1e"/>
+  <rect x="30.25" y="40.5" width="3.5" height="7" rx="1.75" fill="#1c1c1e"/>
+</svg></div>
+      <span class="pill">
+        <span class="pill-dot" aria-hidden="true"></span>
+        <span data-lang="en">100% Offline • No Internet Permission • No Account</span>
+        <span data-lang="ru">100% Офлайн • Без доступа в сеть • Без регистрации</span>
+      </span>
+      <h1>EdmaCrypt</h1>
+      <p class="hero-sub" data-lang="en">
+        Private, offline file encryption for Android and desktop browsers. Protect backups, documents, and personal archives with authenticated cascade cryptography and optional 512-bit Keyfiles.
+      </p>
+      <p class="hero-sub" data-lang="ru">
+        Приватное офлайн-шифрование файлов для Android и настольных браузеров. Защищайте бэкапы, документы и личные архивы с помощью двойного каскадного шифрования и 512-битных файлов-ключей.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/edmacrypt" rel="noopener noreferrer">
+          <span data-lang="en">View on GitHub</span>
+          <span data-lang="ru">Открыть на GitHub</span>
+        </a>
+        <span class="btn btn-muted">
+          <span data-lang="en">Google Play — Coming Soon</span>
+          <span data-lang="ru">Google Play — Скоро</span>
+        </span>
+        <a class="btn btn-secondary" href="mailto:edmacrypt@proton.me">
+          <span data-lang="en">Contact Support</span>
+          <span data-lang="ru">Связаться с поддержкой</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title" data-lang="en">Built for Real Privacy</h2>
+      <h2 class="section-title" data-lang="ru">Создано для реальной приватности</h2>
+      <div class="grid">
+        <article class="card">
+          <span class="card-tag">Cascade AEAD</span>
+          <h3 data-lang="en">Double Authenticated Encryption</h3>
+          <h3 data-lang="ru">Двойное аутентифицированное шифрование</h3>
+          <p data-lang="en">Every file is encrypted with an inner XChaCha20-Poly1305 layer wrapped in an outer AES-256-GCM layer, with full header integrity protection (AAD).</p>
+          <p data-lang="ru">Каждый файл защищён внутренним слоем XChaCha20-Poly1305 и внешним слоем AES-256-GCM с проверкой целостности всего заголовка (AAD).</p>
+        </article>
+
+        <article class="card">
+          <span class="card-tag">Air-Gapped</span>
+          <h3 data-lang="en">Zero Network Access</h3>
+          <h3 data-lang="ru">Полная изоляция от сети</h3>
+          <p data-lang="en">No cloud accounts, no analytics, no ad SDKs, and no INTERNET permission on Android. Your files and keys never leave your device.</p>
+          <p data-lang="ru">Никаких аккаунтов, аналитики, рекламных SDK и разрешения INTERNET на Android. Ваши файлы и ключи никогда не покидают устройство.</p>
+        </article>
+
+        <article class="card">
+          <span class="card-tag">Two-Factor Key</span>
+          <h3 data-lang="en">Password + 512-bit Keyfile</h3>
+          <h3 data-lang="ru">Пароль + 512-битный Keyfile</h3>
+          <p data-lang="en">Combine your master passphrase with a 512-bit Keyfile stored separately from your backups for strong defense-in-depth.</p>
+          <p data-lang="ru">Объединяйте мастер-пароль с 512-битным файлом-ключом, хранящимся отдельно от облачных резервных копий.</p>
+        </article>
+
+        <article class="card">
+          <span class="card-tag">Metadata Privacy</span>
+          <h3 data-lang="en">Hidden Names &amp; Size Padding</h3>
+          <h3 data-lang="ru">Скрытие имён и маскировка размера</h3>
+          <p data-lang="en">Original filenames are encrypted inside the container. Output containers receive randomized names and optional CSPRNG padding.</p>
+          <p data-lang="ru">Исходные имена файлов шифруются внутри контейнера. Наружу выдаётся случайное имя, а размер выравнивается криптостойким padding.</p>
+        </article>
+
+        <article class="card">
+          <span class="card-tag">No Lock-In</span>
+          <h3 data-lang="en">Portable Across Devices</h3>
+          <h3 data-lang="ru">Переносимость без привязки к платформе</h3>
+          <p data-lang="en">Decrypt your containers on Android or in any desktop browser (Windows, macOS, Linux) using the standalone offline HTML tool.</p>
+          <p data-lang="ru">Расшифровывайте контейнеры на Android или в любом настольном браузере (Windows, macOS, Linux) с помощью автономного HTML-инструмента.</p>
+        </article>
+
+        <article class="card">
+          <span class="card-tag">Verifiable</span>
+          <h3 data-lang="en">Built-in RFC 8439 Self-Test</h3>
+          <h3 data-lang="ru">Встроенный крипто-тест RFC 8439</h3>
+          <p data-lang="en">Verify cryptographic primitives, full encrypt/decrypt round-trips, and 1-bit tamper detection directly inside the app.</p>
+          <p data-lang="ru">Проверяйте тестовые векторы RFC 8439, полный цикл шифрования и обнаружение подмены 1 бита прямо внутри приложения.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2 class="section-title" data-lang="en">Cryptographic Overview (Container v1)</h2>
+      <h2 class="section-title" data-lang="ru">Криптографическая спецификация (Контейнер v1)</h2>
+      <div class="spec-box">
+        <div class="spec-row">
+          <span class="spec-k" data-lang="en">Inner Cipher</span>
+          <span class="spec-k" data-lang="ru">Внутренний шифр</span>
+          <span class="spec-v"><code>XChaCha20-Poly1305</code> (256-bit key, 192-bit nonce)</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-k" data-lang="en">Outer Cipher</span>
+          <span class="spec-k" data-lang="ru">Внешний шифр</span>
+          <span class="spec-v"><code>AES-256-GCM</code> (256-bit key, 96-bit IV, 128-bit tag)</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-k" data-lang="en">Key Derivation</span>
+          <span class="spec-k" data-lang="ru">Вывод ключей</span>
+          <span class="spec-v"><code>SHA-512</code> → <code>PBKDF2-HMAC-SHA-512</code> → <code>HKDF-SHA-512</code></span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-k" data-lang="en">Android Package ID</span>
+          <span class="spec-k" data-lang="ru">Идентификатор пакета Android</span>
+          <span class="spec-v"><code>com.edmacrypt.vault</code></span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-k" data-lang="en">Contact &amp; Security Reports</span>
+          <span class="spec-k" data-lang="ru">Поддержка и вопросы безопасности</span>
+          <span class="spec-v"><a href="mailto:edmacrypt@proton.me">edmacrypt@proton.me</a></span>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <span data-lang="en">© 2026 EdmaCrypt. 100% local file encryption.</span>
+        <span data-lang="ru">© 2026 EdmaCrypt. 100% локальное шифрование файлов.</span>
+      </div>
+      <div class="footer-links">
+        <a href="./privacy.html"><span data-lang="en">Privacy Policy</span><span data-lang="ru">Политика конфиденциальности</span></a>
+        <a href="./terms.html"><span data-lang="en">Terms of Service</span><span data-lang="ru">Условия использования</span></a>
+        <a href="mailto:edmacrypt@proton.me">edmacrypt@proton.me</a>
+      </div>
+    </div>
+  </footer>
+
+<script>
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  const btnEn = document.getElementById('langEn');
+  const btnRu = document.getElementById('langRu');
+
+  function setLang(lang) {
+    const isRu = lang === 'ru';
+    root.classList.toggle('lang-ru', isRu);
+    root.setAttribute('lang', isRu ? 'ru' : 'en');
+    btnEn.classList.toggle('active', !isRu);
+    btnRu.classList.toggle('active', isRu);
+    btnEn.setAttribute('aria-pressed', String(!isRu));
+    btnRu.setAttribute('aria-pressed', String(isRu));
+  }
+
+  btnEn.addEventListener('click', () => setLang('en'));
+  btnRu.addEventListener('click', () => setLang('ru'));
+
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get('lang');
+    if (q === 'ru' || q === 'en') {
+      setLang(q);
+    } else {
+      setLang('en');
+    }
+  } catch (_) {
+    setLang('en');
+  }
+})();
+</script>
+
+</body>
+</html>
