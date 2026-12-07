@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self';">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="100% offline browser decryptor for EdmaCrypt (.edmc v1) containers. Argon2id v1.3, XChaCha20-Poly1305 + AES-256-GCM cascade, zero network access.">
+<title>EdmaCrypt — Offline .edmc v1 Decryptor</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
+<link rel="shortcut icon" href="./favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="manifest" href="./site.webmanifest">
+<style>
+  :root {
+    --bg: #000000;
+    --surface: #141416;
+    --surface-2: #1c1c1e;
+    --surface-3: #2c2c2e;
+    --border: rgba(255, 255, 255, 0.10);
+    --border-strong: rgba(255, 255, 255, 0.18);
+    --text: #f5f5f7;
+    --text-2: rgba(235, 235, 245, 0.68);
+    --text-3: rgba(235, 235, 245, 0.42);
+    --blue: #0a84ff;
+    --blue-hover: #2997ff;
+    --blue-soft: rgba(10, 132, 255, 0.15);
+    --green: #30d158;
+    --green-soft: rgba(48, 209, 88, 0.14);
+    --orange: #ff9f0a;
+    --orange-soft: rgba(255, 159, 10, 0.14);
+    --red: #ff453a;
+    --red-soft: rgba(255, 69, 58, 0.14);
+    --radius-xl: 22px;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --max-w: 680px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.55;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    background:
+      radial-gradient(860px 380px at 50% -110px, rgba(10, 132, 255, 0.14), transparent 70%),
+      var(--bg);
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-inner {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 13px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .brand-mark img { width: 30px; height: 30px; display: block; }
+
+  .brand-badge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--blue);
+    background: var(--blue-soft);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .nav-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .nav-link {
+    color: var(--text-2);
+    font-size: 0.86rem;
+    text-decoration: none;
+  }
+  .nav-link:hover { color: var(--text); }
+
+  .lang-switch {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px;
+  }
+
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: 0.15s ease;
+  }
+  .lang-btn.active {
+    background: var(--blue);
+    color: #ffffff;
+  }
+
+  main {
+    width: 100%;
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 26px 18px 48px;
+    flex: 1;
+  }
+
+  .hero {
+    margin-bottom: 22px;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--green);
+    background: var(--green-soft);
+    border: 1px solid rgba(48, 209, 88, 0.24);
+    padding: 4px 11px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+  }
+
+  .pill-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    display: inline-block;
+  }
+
+  h1 {
+    font-size: 1.72rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    color: var(--text-2);
+    font-size: 0.95rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .step-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--blue);
+    margin-bottom: 6px;
+  }
+
+  .card-title {
+    font-size: 1.08rem;
+    font-weight: 650;
+    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+  }
+
+  .drop-zone {
+    border: 1.5px dashed var(--border-strong);
+    background: var(--surface-2);
+    border-radius: var(--radius-lg);
+    padding: 22px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.18s ease, background 0.18s ease;
+  }
+  .drop-zone:hover, .drop-zone.dragover {
+    border-color: var(--blue);
+    background: rgba(10, 132, 255, 0.08);
+  }
+
+  .drop-main {
+    font-weight: 600;
+    font-size: 0.96rem;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .drop-sub {
+    font-size: 0.82rem;
+    color: var(--text-3);
+  }
+
+  .file-chip {
+    margin-top: 12px;
+    padding: 11px 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .file-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .file-size {
+    font-size: 0.82rem;
+    color: var(--text-2);
+    white-space: nowrap;
+  }
+
+  .banner {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    font-size: 0.86rem;
+    line-height: 1.48;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .banner-green {
+    background: var(--green-soft);
+    border: 1px solid rgba(48, 209, 88, 0.28);
+    color: #b7f7c6;
+  }
+  .banner-orange {
+    background: var(--orange-soft);
+    border: 1px solid rgba(255, 159, 10, 0.30);
+    color: #ffd599;
+  }
+  .banner-red {
+    background: var(--red-soft);
+    border: 1px solid rgba(255, 69, 58, 0.32);
+    color: #ffb4af;
+  }
+
+  .field-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  input[type="password"], input[type="text"] {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    color: var(--text);
+    font-size: 0.96rem;
+    padding: 12px 64px 12px 14px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  input[type="password"]:focus, input[type="text"]:focus {
+    border-color: var(--blue);
+  }
+
+  .toggle-vis {
+    position: absolute;
+    right: 10px;
+    background: transparent;
+    border: none;
+    color: var(--text-2);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 6px 8px;
+  }
+  .toggle-vis:hover { color: var(--text); }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: var(--radius-md);
+    font-size: 0.94rem;
+    font-weight: 600;
+    padding: 12px 16px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: 0.16s ease;
+    text-align: center;
+  }
+  .btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    width: 100%;
+    background: var(--blue);
+    color: #ffffff;
+    font-size: 1rem;
+    padding: 14px 18px;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--blue-hover);
+  }
+
+  .btn-secondary {
+    background: var(--surface-2);
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--surface-3);
+  }
+
+  .btn-danger {
+    background: var(--red-soft);
+    border-color: rgba(255, 69, 58, 0.28);
+    color: var(--red);
+  }
+
+  .progress-wrap {
+    margin-top: 14px;
+  }
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    color: var(--text-2);
+    margin-bottom: 6px;
+  }
+  .progress-track {
+    width: 100%;
+    height: 7px;
+    background: var(--surface-3);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--blue);
+    transition: width 0.12s linear;
+  }
+
+  .spec-footer {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.82rem;
+    color: var(--text-3);
+  }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 540px) {
+    .btn-row .btn { width: 100%; }
+    h1 { font-size: 1.48rem; }
+  }
+</style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-mark"><img src="./edmacrypt-logo-dark.svg" alt="" width="30" height="30" aria-hidden="true"></span>
+        <span>EdmaCrypt</span>
+        <span class="brand-badge">.edmc v1</span>
+      </a>
+      <div class="nav-right">
+        <a class="nav-link" href="./index.html" data-i18n="nav_home">Overview</a>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" id="btnLangEn">EN</button>
+          <button type="button" class="lang-btn" id="btnLangRu">RU</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="pill">
+        <span class="pill-dot"></span>
+        <span data-i18n="pill_text">100% Offline • Zero Network Access • Browser Local</span>
+      </div>
+      <h1 data-i18n="hero_title">Decrypt .edmc v1 Container</h1>
+      <p class="subtitle" data-i18n="hero_sub">
+        Standalone client-side decryptor for EdmaCrypt TLV containers. All Argon2id and cascade decryption runs strictly in your browser memory.
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="step-label" data-i18n="step1_label">Step 1 • Container</div>
+      <div class="card-title" data-i18n="step1_title">Select .edmc File</div>
+      <div class="drop-zone" id="dropZone" tabindex="0" role="button">
+        <div class="drop-main" data-i18n="drop_main">Choose or drop an .edmc container</div>
+        <div class="drop-sub" data-i18n="drop_sub">Supports 156-byte TLV headers and streaming 64 KB chunks</div>
+        <input type="file" id="containerInput" class="hidden" accept=".edmc,application/octet-stream">
+      </div>
+
+      <div class="file-chip hidden" id="containerChip">
+        <span class="file-name" id="containerName"></span>
+        <span class="file-size" id="containerSize"></span>
+      </div>
+
+      <div class="banner banner-green hidden" id="headerValidBanner"></div>
+      <div class="banner banner-red hidden" id="headerInvalidBanner"></div>
+    </section>
+
+    <section class="card">
+      <div class="step-label" data-i18n="step2_label">Step 2 • Credentials</div>
+      <div class="card-title" data-i18n="step2_title">Master Password</div>
+      <div class="field-row">
+        <input type="password" id="passwordInput" autocomplete="off" spellcheck="false" placeholder="Enter master password">
+        <button type="button" class="toggle-vis" id="btnTogglePw" data-i18n="btn_show">Show</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="step-label" data-i18n="step3_label">Step 3 • Second Factor</div>
+      <div class="card-title" data-i18n="step3_title">Keyfile (512-bit)</div>
+      <div class="subtitle" id="keyfileHint" data-i18n="kf_hint_auto">
+        Required only if the container header specifies a Keyfile.
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-secondary" id="btnPickKeyfile" data-i18n="btn_pick_kf">Select Keyfile</button>
+        <button type="button" class="btn btn-danger hidden" id="btnClearKeyfile" data-i18n="btn_clear_kf">Remove</button>
+        <input type="file" id="keyfileInput" class="hidden">
+      </div>
+      <div class="file-chip hidden" id="keyfileChip">
+        <span class="file-name" id="keyfileName"></span>
+        <span class="file-size" id="keyfileSize"></span>
+      </div>
+      <div class="banner banner-orange hidden" id="keyfileWarnBanner"></div>
+    </section>
+
+    <section class="card">
+      <div class="step-label" data-i18n="step4_label">Step 4 • Restore Original File</div>
+      <button type="button" class="btn btn-primary" id="btnDecrypt" disabled data-i18n="btn_decrypt">
+        Decrypt &amp; Save Original File
+      </button>
+
+      <div class="progress-wrap hidden" id="progressWrap">
+        <div class="progress-top">
+          <span id="progressStage">Deriving key with Argon2id…</span>
+          <span id="progressPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="banner banner-green hidden" id="resultOkBanner"></div>
+      <div class="banner banner-red hidden" id="resultErrBanner"></div>
+
+      <div class="btn-row hidden" id="clearRow">
+        <button type="button" class="btn btn-secondary" id="btnResetAll" data-i18n="btn_reset">Clear Memory &amp; Reset</button>
+      </div>
+    </section>
+
+    <footer class="spec-footer">
+      <span data-i18n="footer_spec">Format: EDMC v1 TLV • Argon2id v1.3 → XChaCha20-Poly1305 → AES-256-GCM</span>
+      <button type="button" class="btn btn-secondary" id="btnSelfTest" style="padding: 7px 12px; font-size: 0.8rem;" data-i18n="btn_selftest">
+        Run Crypto Self-Test
+      </button>
+    </footer>
+    <div class="banner banner-green hidden" id="selfTestBanner"></div>
+  </main>
+
+<script>
+(() => {
+  'use strict';
+
+  const I18N = {
+    en: {
+      nav_home: 'Overview',
+      pill_text: '100% Offline • Zero Network Access • Browser Local',
+      hero_title: 'Decrypt .edmc v1 Container',
+      hero_sub: 'Standalone client-side decryptor for EdmaCrypt TLV containers. All Argon2id and cascade decryption runs strictly in your browser memory.',
+      step1_label: 'Step 1 • Container',
+      step1_title: 'Select .edmc File',
+      drop_main: 'Choose or drop an .edmc container',
+      drop_sub: 'Supports 156-byte TLV headers and streaming 64 KB chunks',
+      step2_label: 'Step 2 • Credentials',
+      step2_title: 'Master Password',
+      pw_placeholder: 'Enter master password',
+      btn_show: 'Show',
+      btn_hide: 'Hide',
+      step3_label: 'Step 3 • Second Factor',
+      step3_title: 'Keyfile (512-bit)',
+      kf_hint_auto: 'Required only if the container header specifies a Keyfile.',
+      kf_hint_req: 'This container requires the matching Keyfile.',
+      kf_hint_opt: 'This container was encrypted without a Keyfile.',
+      btn_pick_kf: 'Select Keyfile',
+      btn_clear_kf: 'Remove',
+      step4_label: 'Step 4 • Restore Original File',
+      btn_decrypt: 'Decrypt & Save Original File',
+      btn_reset: 'Clear Memory & Reset',
+      footer_spec: 'Format: EDMC v1 TLV • Argon2id v1.3 → XChaCha20-Poly1305 → AES-256-GCM',
+      btn_selftest: 'Run Crypto Self-Test',
+      stage_kdf: 'Deriving key with Argon2id…',
+      stage_stream: 'Decrypting & verifying chunks…',
+      hdr_invalid: 'Invalid file: not a supported EdmaCrypt (.edmc v1) container.',
+      kf_too_large: 'Warning: Keyfile exceeds the 16 MB limit.',
+      kf_empty: 'Warning: Selected Keyfile is empty (0 bytes).',
+      err_wrong_auth: 'Decryption failed: wrong password, wrong Keyfile, or corrupted container.',
+      selftest_running: 'Running RFC 9106 Argon2id & RFC 8439 ChaCha20-Poly1305 self-tests…',
+      selftest_ok: (ms) => `All cryptographic self-tests passed in ${ms} s (RFC 9106 Argon2id, RFC 8439, XChaCha20-Poly1305, .edmc v1 TLV).`,
+      hdr_valid: (info) =>
+        `EdmaCrypt container (.edmc v1) • Header: ${info.headerLength} B (${info.slotCount} ${info.slotCount === 1 ? 'slot' : 'slots'})\n` +
+        `Argon2id: ${Math.round(info.memoryKiB / 1024)} MiB, ${info.iterations} iterations\n` +
+        `Keyfile: ${info.keyfileRequired ? 'Required' : 'Not required'}`,
+      dec_ok: (name, sizeStr, sec) =>
+        `Decrypted in ${sec} s. Integrity verified.\nRestored: ${name} (${sizeStr})`
+    },
+    ru: {
+      nav_home: 'Обзор',
+      pill_text: '100% офлайн • Без доступа в сеть • Локально в браузере',
+      hero_title: 'Расшифровка контейнера .edmc v1',
+      hero_sub: 'Автономный клиентский дешифратор для TLV-контейнеров EdmaCrypt. Вывод ключа Argon2id и каскадная расшифровка выполняются строго в памяти браузера.',
+      step1_label: 'Шаг 1 • Контейнер',
+      step1_title: 'Выберите файл .edmc',
+      drop_main: 'Выберите или перетащите контейнер .edmc',
+      drop_sub: 'Поддержка 156-байтных TLV-заголовков и потоковых блоков по 64 КБ',
+      step2_label: 'Шаг 2 • Учётные данные',
+      step2_title: 'Мастер-пароль',
+      pw_placeholder: 'Введите мастер-пароль',
+      btn_show: 'Показать',
+      btn_hide: 'Скрыть',
+      step3_label: 'Шаг 3 • Второй фактор',
+      step3_title: 'Файл ключа (512 бит)',
+      kf_hint_auto: 'Требуется только если в заголовке контейнера указан файл ключа.',
+      kf_hint_req: 'Для этого контейнера обязателен соответствующий файл ключа.',
+      kf_hint_opt: 'Этот контейнер зашифрован без файла ключа.',
+      btn_pick_kf: 'Выбрать файл ключа',
+      btn_clear_kf: 'Удалить',
+      step4_label: 'Шаг 4 • Восстановление исходного файла',
+      btn_decrypt: 'Расшифровать и сохранить исходный файл',
+      btn_reset: 'Очистить память и сбросить',
+      footer_spec: 'Формат: EDMC v1 TLV • Argon2id v1.3 → XChaCha20-Poly1305 → AES-256-GCM',
+      btn_selftest: 'Криптографическая самопроверка',
+      stage_kdf: 'Вывод ключа через Argon2id…',
+      stage_stream: 'Расшифровка и проверка блоков…',
+      hdr_invalid: 'Некорректный файл: не является поддерживаемым контейнером EdmaCrypt (.edmc v1).',
+      kf_too_large: 'Предупреждение: Размер файла ключа превышает 16 МБ.',
+      kf_empty: 'Предупреждение: Выбранный файл ключа пуст (0 Б).',
+      err_wrong_auth: 'Ошибка расшифровки: неверный пароль, неверный файл ключа или повреждённый контейнер.',
+      selftest_running: 'Выполняется проверка RFC 9106 Argon2id и RFC 8439 ChaCha20-Poly1305…',
+      selftest_ok: (ms) => `Все криптографические проверки пройдены за ${ms} сек. (RFC 9106 Argon2id, RFC 8439, XChaCha20-Poly1305, .edmc v1 TLV).`,
+      hdr_valid: (info) =>
+        `Контейнер EdmaCrypt (.edmc v1) • Заголовок: ${info.headerLength} Б (${info.slotCount} ${info.slotCount === 1 ? 'слот' : 'слота'})\n` +
+        `Argon2id: ${Math.round(info.memoryKiB / 1024)} МБ, ${info.iterations} итерац.\n` +
+        `Файл ключа: ${info.keyfileRequired ? 'Обязателен' : 'Не требуется'}`,
+      dec_ok: (name, sizeStr, sec) =>
+        `Расшифровано за ${sec} сек. Целостность подтверждена.\nВосстановлен: ${name} (${sizeStr})`
+    }
+  };
+
+  let lang = (navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'en';
+
+  function formatBytes(bytes) {
+    const units = lang === 'ru' ? ['Б', 'КБ', 'МБ', 'ГБ'] : ['B', 'KB', 'MB', 'GB'];
+    if (bytes < 1024) return `${bytes}\u00A0${units[0]}`;
+    let v = bytes / 1024;
+    let idx = 1;
+    while (v >= 1024 && idx < units.length - 1) {
+      v /= 1024;
+      idx++;
+    }
+    return `${v.toFixed(2)}\u00A0${units[idx]}`;
+  }
+
+  function zeroBytes(...arrays) {
+    for (const a of arrays) {
+      if (a && typeof a.fill === 'function') a.fill(0);
+    }
+  }
+
+  function concatBytes(...arrays) {
+    let total = 0;
+    for (const a of arrays) total += a.length;
+    const out = new Uint8Array(total);
+    let off = 0;
+    for (const a of arrays) {
+      out.set(a, off);
+      off += a.length;
+    }
+    return out;
+  }
+
+  function constantTimeEqual(a, b) {
+    if (a.length !== b.length) return false;
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+    return diff === 0;
+  }
+
+  function u32be(v) {
+    const b = new Uint8Array(4);
+    new DataView(b.buffer).setUint32(0, v >>> 0, false);
+    return b;
+  }
+
+  function u64be(n) {
+    const b = new Uint8Array(8);
+    const dv = new DataView(b.buffer);
+    dv.setUint32(0, Math.floor(n / 0x100000000) >>> 0, false);
+    dv.setUint32(4, n >>> 0, false);
+    return b;
+  }
+
+  function rotl32(v, c) {
+    return ((v << c) | (v >>> (32 - c))) >>> 0;
+  }
+
+  function chachaQuarterRound(s, a, b, c, d) {
+    s[a] = (s[a] + s[b]) >>> 0; s[d] = rotl32(s[d] ^ s[a], 16);
+    s[c] = (s[c] + s[d]) >>> 0; s[b] = rotl32(s[b] ^ s[c], 12);
+    s[a] = (s[a] + s[b]) >>> 0; s[d] = rotl32(s[d] ^ s[a], 8);
+    s[c] = (s[c] + s[d]) >>> 0; s[b] = rotl32(s[b] ^ s[c], 7);
+  }
+
+  function hChaCha20(key32, nonce16) {
+    const kd = new DataView(key32.buffer, key32.byteOffset, 32);
+    const nd = new DataView(nonce16.buffer, nonce16.byteOffset, 16);
+    const s = new Uint32Array([
+      0x61707865, 0x3320646e, 0x79622d32, 0x6b206574,
+      kd.getUint32(0, true), kd.getUint32(4, true), kd.getUint32(8, true), kd.getUint32(12, true),
+      kd.getUint32(16, true), kd.getUint32(20, true), kd.getUint32(24, true), kd.getUint32(28, true),
+      nd.getUint32(0, true), nd.getUint32(4, true), nd.getUint32(8, true), nd.getUint32(12, true)
+    ]);
+    for (let i = 0; i < 10; i++) {
+      chachaQuarterRound(s, 0, 4, 8, 12);
+      chachaQuarterRound(s, 1, 5, 9, 13);
+      chachaQuarterRound(s, 2, 6, 10, 14);
+      chachaQuarterRound(s, 3, 7, 11, 15);
+      chachaQuarterRound(s, 0, 5, 10, 15);
+      chachaQuarterRound(s, 1, 6, 11, 12);
+      chachaQuarterRound(s, 2, 7, 8, 13);
+      chachaQuarterRound(s, 3, 4, 9, 14);
+    }
+    const out = new Uint8Array(32);
+    const od = new DataView(out.buffer);
+    for (let i = 0; i < 4; i++) od.setUint32(i * 4, s[i], true);
+    for (let i = 0; i < 4; i++) od.setUint32((4 + i) * 4, s[12 + i], true);
+    s.fill(0);
+    return out;
+  }
+
+  function chacha20Block(key32, counter, nonce12) {
+    const kd = new DataView(key32.buffer, key32.byteOffset, 32);
+    const nd = new DataView(nonce12.buffer, nonce12.byteOffset, 12);
+    const init = new Uint32Array([
+      0x61707865, 0x3320646e, 0x79622d32, 0x6b206574,
+      kd.getUint32(0, true), kd.getUint32(4, true), kd.getUint32(8, true), kd.getUint32(12, true),
+      kd.getUint32(16, true), kd.getUint32(20, true), kd.getUint32(24, true), kd.getUint32(28, true),
+      counter >>> 0,
+      nd.getUint32(0, true), nd.getUint32(4, true), nd.getUint32(8, true)
+    ]);
+    const w = new Uint32Array(init);
+    for (let i = 0; i < 10; i++) {
+      chachaQuarterRound(w, 0, 4, 8, 12);
+      chachaQuarterRound(w, 1, 5, 9, 13);
+      chachaQuarterRound(w, 2, 6, 10, 14);
+      chachaQuarterRound(w, 3, 7, 11, 15);
+      chachaQuarterRound(w, 0, 5, 10, 15);
+      chachaQuarterRound(w, 1, 6, 11, 12);
+      chachaQuarterRound(w, 2, 7, 8, 13);
+      chachaQuarterRound(w, 3, 4, 9, 14);
+    }
+    const out = new Uint8Array(64);
+    const od = new DataView(out.buffer);
+    for (let i = 0; i < 16; i++) od.setUint32(i * 4, (w[i] + init[i]) >>> 0, true);
+    w.fill(0);
+    init.fill(0);
+    return out;
+  }
+
+  function chacha20Xor(key32, initialCounter, nonce12, data) {
+    const out = new Uint8Array(data.length);
+    let counter = initialCounter >>> 0;
+    for (let off = 0; off < data.length; off += 64) {
+      const ks = chacha20Block(key32, counter, nonce12);
+      const end = Math.min(off + 64, data.length);
+      for (let i = off; i < end; i++) out[i] = data[i] ^ ks[i - off];
+      ks.fill(0);
+      counter = (counter + 1) >>> 0;
+    }
+    return out;
+  }
+
+  function poly1305Tag(otk32, msg) {
+    let r = 0n;
+    for (let i = 15; i >= 0; i--) r = (r << 8n) | BigInt(otk32[i]);
+    r &= 0x0ffffffc0ffffffc0ffffffc0fffffffn;
+    let s = 0n;
+    for (let i = 31; i >= 16; i--) s = (s << 8n) | BigInt(otk32[i]);
+    const P = (1n << 130n) - 5n;
+    let acc = 0n;
+    for (let off = 0; off < msg.length; off += 16) {
+      const end = Math.min(off + 16, msg.length);
+      let n = 1n;
+      for (let i = end - 1; i >= off; i--) n = (n << 8n) | BigInt(msg[i]);
+      acc = ((acc + n) * r) % P;
+    }
+    acc = (acc + s) & ((1n << 128n) - 1n);
+    const tag = new Uint8Array(16);
+    for (let i = 0; i < 16; i++) tag[i] = Number((acc >> BigInt(i * 8)) & 0xffn);
+    return tag;
+  }
+
+  function buildPoly1305AeadMacInput(aad, ciphertext) {
+    const padAad = (16 - (aad.length % 16)) % 16;
+    const padCt = (16 - (ciphertext.length % 16)) % 16;
+    const total = aad.length + padAad + ciphertext.length + padCt + 16;
+    const buf = new Uint8Array(total);
+    let p = 0;
+    buf.set(aad, p); p += aad.length + padAad;
+    buf.set(ciphertext, p); p += ciphertext.length + padCt;
+    const dv = new DataView(buf.buffer);
+    dv.setUint32(p, aad.length >>> 0, true);
+    dv.setUint32(p + 4, Math.floor(aad.length / 0x100000000) >>> 0, true);
+    dv.setUint32(p + 8, ciphertext.length >>> 0, true);
+    dv.setUint32(p + 12, Math.floor(ciphertext.length / 0x100000000) >>> 0, true);
+    return buf;
+  }
+
+  function chaCha20Poly1305Decrypt(key32, nonce12, ciphertextWithTag, aad) {
+    if (ciphertextWithTag.length < 16) throw new Error('Ciphertext too short');
+    const ct = ciphertextWithTag.subarray(0, ciphertextWithTag.length - 16);
+    const expectedTag = ciphertextWithTag.subarray(ciphertextWithTag.length - 16);
+    const block0 = chacha20Block(key32, 0, nonce12);
+    const otk = block0.subarray(0, 32);
+    const macData = buildPoly1305AeadMacInput(aad, ct);
+    const computedTag = poly1305Tag(otk, macData);
+    block0.fill(0);
+    if (!constantTimeEqual(computedTag, expectedTag)) {
+      throw new Error('ChaCha20-Poly1305 authentication failed');
+    }
+    return chacha20Xor(key32, 1, nonce12, ct);
+  }
+
+  function xChaCha20Poly1305Decrypt(key32, nonce24, ciphertextWithTag, aad) {
+    const subkey = hChaCha20(key32, nonce24.subarray(0, 16));
+    const nonce12 = new Uint8Array(12);
+    nonce12.set(nonce24.subarray(16, 24), 4);
+    try {
+      return chaCha20Poly1305Decrypt(subkey, nonce12, ciphertextWithTag, aad);
+    } finally {
+      subkey.fill(0);
+    }
+  }
+
+  const B2B_IV = new Uint32Array([
+    0xf3bcc908, 0x6a09e667, 0x84caa73b, 0xbb67ae85,
+    0xfe94f82b, 0x3c6ef372, 0x5f1d36f1, 0xa54ff53a,
+    0xade682d1, 0x510e527f, 0x2b3e6c1f, 0x9b05688c,
+    0xfb41bd6b, 0x1f83d9ab, 0x137e2179, 0x5be0cd19
+  ]);
+
+  const B2B_SIGMA = [
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    [14, 10, 4, 8, 9, 15, 13, 6, 1, 12, 0, 2, 11, 7, 5, 3],
+    [11, 8, 12, 0, 5, 2, 15, 13, 10, 14, 3, 6, 7, 1, 9, 4],
+    [7, 9, 3, 1, 13, 12, 11, 14, 2, 6, 5, 10, 4, 0, 15, 8],
+    [9, 0, 5, 7, 2, 4, 10, 15, 14, 1, 11, 12, 6, 8, 3, 13],
+    [2, 12, 6, 10, 0, 11, 8, 3, 4, 13, 7, 5, 15, 14, 1, 9],
+    [12, 5, 1, 15, 14, 13, 4, 10, 0, 7, 6, 3, 9, 2, 8, 11],
+    [13, 11, 7, 14, 12, 1, 3, 9, 5, 0, 15, 4, 8, 6, 2, 10],
+    [6, 15, 14, 9, 11, 3, 0, 8, 12, 2, 13, 7, 1, 4, 10, 5],
+    [10, 2, 8, 4, 7, 6, 1, 5, 15, 11, 9, 14, 3, 12, 13, 0],
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    [14, 10, 4, 8, 9, 15, 13, 6, 1, 12, 0, 2, 11, 7, 5, 3]
+  ];
+
+  const b2bV = new Uint32Array(32);
+  const b2bM = new Uint32Array(32);
+
+  function b2bG(a, b, c, d, xLo, xHi, yLo, yHi) {
+    const ai = a * 2, bi = b * 2, ci = c * 2, di = d * 2;
+    let lo = (b2bV[ai] + b2bV[bi]) >>> 0;
+    let hi = (b2bV[ai + 1] + b2bV[bi + 1] + (lo < b2bV[ai] ? 1 : 0)) >>> 0;
+    let lo2 = (lo + xLo) >>> 0;
+    hi = (hi + xHi + (lo2 < lo ? 1 : 0)) >>> 0;
+    b2bV[ai] = lo2; b2bV[ai + 1] = hi;
+
+    let tLo = b2bV[di] ^ b2bV[ai], tHi = b2bV[di + 1] ^ b2bV[ai + 1];
+    b2bV[di] = tHi; b2bV[di + 1] = tLo;
+
+    lo = (b2bV[ci] + b2bV[di]) >>> 0;
+    hi = (b2bV[ci + 1] + b2bV[di + 1] + (lo < b2bV[ci] ? 1 : 0)) >>> 0;
+    b2bV[ci] = lo; b2bV[ci + 1] = hi;
+
+    tLo = b2bV[bi] ^ b2bV[ci]; tHi = b2bV[bi + 1] ^ b2bV[ci + 1];
+    b2bV[bi] = ((tLo >>> 24) | (tHi << 8)) >>> 0;
+    b2bV[bi + 1] = ((tHi >>> 24) | (tLo << 8)) >>> 0;
+
+    lo = (b2bV[ai] + b2bV[bi]) >>> 0;
+    hi = (b2bV[ai + 1] + b2bV[bi + 1] + (lo < b2bV[ai] ? 1 : 0)) >>> 0;
+    lo2 = (lo + yLo) >>> 0;
+    hi = (hi + yHi + (lo2 < lo ? 1 : 0)) >>> 0;
+    b2bV[ai] = lo2; b2bV[ai + 1] = hi;
+
+    tLo = b2bV[di] ^ b2bV[ai]; tHi = b2bV[di + 1] ^ b2bV[ai + 1];
+    b2bV[di] = ((tLo >>> 16) | (tHi << 16)) >>> 0;
+    b2bV[di + 1] = ((tHi >>> 16) | (tLo << 16)) >>> 0;
+
+    lo = (b2bV[ci] + b2bV[di]) >>> 0;
+    hi = (b2bV[ci + 1] + b2bV[di + 1] + (lo < b2bV[ci] ? 1 : 0)) >>> 0;
+    b2bV[ci] = lo; b2bV[ci + 1] = hi;
+
+    tLo = b2bV[bi] ^ b2bV[ci]; tHi = b2bV[bi + 1] ^ b2bV[ci + 1];
+    b2bV[bi] = ((tLo << 1) | (tHi >>> 31)) >>> 0;
+    b2bV[bi + 1] = ((tHi << 1) | (tLo >>> 31)) >>> 0;
+  }
+
+  function blake2b(input, outLen) {
+    const h = new Uint32Array(B2B_IV);
+    h[0] ^= (0x01010000 | (outLen & 0xff)) >>> 0;
+    const block = new Uint8Array(128);
+    const mdv = new DataView(block.buffer);
+    let tLo = 0, tHi = 0;
+
+    const totalBlocks = Math.max(1, Math.ceil(input.length / 128));
+    for (let blk = 0; blk < totalBlocks; blk++) {
+      const start = blk * 128;
+      const end = Math.min(start + 128, input.length);
+      const isLast = (blk === totalBlocks - 1);
+      block.fill(0);
+      if (end > start) block.set(input.subarray(start, end), 0);
+
+      const inc = end - start;
+      const newLo = (tLo + inc) >>> 0;
+      if (newLo < tLo) tHi = (tHi + 1) >>> 0;
+      tLo = newLo;
+
+      for (let i = 0; i < 32; i++) b2bM[i] = mdv.getUint32(i * 4, true);
+      b2bV.set(h, 0);
+      b2bV.set(B2B_IV, 16);
+      b2bV[24] ^= tLo;
+      b2bV[25] ^= tHi;
+      if (isLast) {
+        b2bV[28] = (b2bV[28] ^ 0xffffffff) >>> 0;
+        b2bV[29] = (b2bV[29] ^ 0xffffffff) >>> 0;
+      }
+
+      for (let r = 0; r < 12; r++) {
+        const s = B2B_SIGMA[r];
+        b2bG(0, 4, 8, 12, b2bM[s[0]*2], b2bM[s[0]*2+1], b2bM[s[1]*2], b2bM[s[1]*2+1]);
+        b2bG(1, 5, 9, 13, b2bM[s[2]*2], b2bM[s[2]*2+1], b2bM[s[3]*2], b2bM[s[3]*2+1]);
+        b2bG(2, 6, 10, 14, b2bM[s[4]*2], b2bM[s[4]*2+1], b2bM[s[5]*2], b2bM[s[5]*2+1]);
+        b2bG(3, 7, 11, 15, b2bM[s[6]*2], b2bM[s[6]*2+1], b2bM[s[7]*2], b2bM[s[7]*2+1]);
+        b2bG(0, 5, 10, 15, b2bM[s[8]*2], b2bM[s[8]*2+1], b2bM[s[9]*2], b2bM[s[9]*2+1]);
+        b2bG(1, 6, 11, 12, b2bM[s[10]*2], b2bM[s[10]*2+1], b2bM[s[11]*2], b2bM[s[11]*2+1]);
+        b2bG(2, 7, 8, 13, b2bM[s[12]*2], b2bM[s[12]*2+1], b2bM[s[13]*2], b2bM[s[13]*2+1]);
+        b2bG(3, 4, 9, 14, b2bM[s[14]*2], b2bM[s[14]*2+1], b2bM[s[15]*2], b2bM[s[15]*2+1]);
+      }
+
+      for (let i = 0; i < 16; i++) {
+        h[i] = (h[i] ^ b2bV[i] ^ b2bV[i + 16]) >>> 0;
+      }
+    }
+
+    const full = new Uint8Array(64);
+    const odv = new DataView(full.buffer);
+    for (let i = 0; i < 16; i++) odv.setUint32(i * 4, h[i], true);
+    return full.slice(0, outLen);
+  }
+
+  function argon2HPrime(input, tau) {
+    const tauBytes = new Uint8Array(4);
+    new DataView(tauBytes.buffer).setUint32(0, tau >>> 0, true);
+    const init = concatBytes(tauBytes, input);
+    if (tau <= 64) return blake2b(init, tau);
+
+    const out = new Uint8Array(tau);
+    const r = Math.ceil(tau / 32) - 2;
+    let v = blake2b(init, 64);
+    out.set(v.subarray(0, 32), 0);
+    for (let i = 2; i <= r; i++) {
+      v = blake2b(v, 64);
+      out.set(v.subarray(0, 32), (i - 1) * 32);
+    }
+    const lastLen = tau - 32 * r;
+    const last = blake2b(v, lastLen);
+    out.set(last, r * 32);
+    return out;
+  }
+
+  const tmpR = new Uint32Array(256);
+  const tmpZ = new Uint32Array(256);
+
+  function a2Round(buf, i0, i1, i2, i3, i4, i5, i6, i7, i8, i9, i10, i11, i12, i13, i14, i15) {
+    function g(a, b, c, d) {
+      const ai = a * 2, bi = b * 2, ci = c * 2, di = d * 2;
+      let aLo = buf[ai], bLo = buf[bi];
+      let mul = Math.imul(aLo, bLo) >>> 0;
+      let a0 = aLo & 0xffff, a1 = aLo >>> 16, b0 = bLo & 0xffff, b1 = bLo >>> 16;
+      let p00 = a0 * b0, p01 = a0 * b1, p10 = a1 * b0, p11 = a1 * b1;
+      let mid = (p01 & 0xffff) + (p10 & 0xffff) + (p00 >>> 16);
+      let mulHi = (p11 + (p01 >>> 16) + (p10 >>> 16) + (mid >>> 16)) >>> 0;
+      let twoMulLo = (mul << 1) >>> 0;
+      let twoMulHi = ((mulHi << 1) | (mul >>> 31)) >>> 0;
+
+      let s1 = (aLo + bLo) >>> 0;
+      let c1 = s1 < aLo ? 1 : 0;
+      let s2 = (s1 + twoMulLo) >>> 0;
+      let c2 = s2 < s1 ? 1 : 0;
+      buf[ai] = s2;
+      buf[ai + 1] = (buf[ai + 1] + buf[bi + 1] + twoMulHi + c1 + c2) >>> 0;
+
+      let tLo = buf[di] ^ buf[ai], tHi = buf[di + 1] ^ buf[ai + 1];
+      buf[di] = tHi; buf[di + 1] = tLo;
+
+      let cLo = buf[ci], dLo = buf[di];
+      mul = Math.imul(cLo, dLo) >>> 0;
+      a0 = cLo & 0xffff; a1 = cLo >>> 16; b0 = dLo & 0xffff; b1 = dLo >>> 16;
+      p00 = a0 * b0; p01 = a0 * b1; p10 = a1 * b0; p11 = a1 * b1;
+      mid = (p01 & 0xffff) + (p10 & 0xffff) + (p00 >>> 16);
+      mulHi = (p11 + (p01 >>> 16) + (p10 >>> 16) + (mid >>> 16)) >>> 0;
+      twoMulLo = (mul << 1) >>> 0;
+      twoMulHi = ((mulHi << 1) | (mul >>> 31)) >>> 0;
+
+      s1 = (cLo + dLo) >>> 0;
+      c1 = s1 < cLo ? 1 : 0;
+      s2 = (s1 + twoMulLo) >>> 0;
+      c2 = s2 < s1 ? 1 : 0;
+      buf[ci] = s2;
+      buf[ci + 1] = (buf[ci + 1] + buf[di + 1] + twoMulHi + c1 + c2) >>> 0;
+
+      tLo = buf[bi] ^ buf[ci]; tHi = buf[bi + 1] ^ buf[ci + 1];
+      buf[bi] = ((tLo >>> 24) | (tHi << 8)) >>> 0;
+      buf[bi + 1] = ((tHi >>> 24) | (tLo << 8)) >>> 0;
+
+      aLo = buf[ai]; bLo = buf[bi];
+      mul = Math.imul(aLo, bLo) >>> 0;
+      a0 = aLo & 0xffff; a1 = aLo >>> 16; b0 = bLo & 0xffff; b1 = bLo >>> 16;
+      p00 = a0 * b0; p01 = a0 * b1; p10 = a1 * b0; p11 = a1 * b1;
+      mid = (p01 & 0xffff) + (p10 & 0xffff) + (p00 >>> 16);
+      mulHi = (p11 + (p01 >>> 16) + (p10 >>> 16) + (mid >>> 16)) >>> 0;
+      twoMulLo = (mul << 1) >>> 0;
+      twoMulHi = ((mulHi << 1) | (mul >>> 31)) >>> 0;
+
+      s1 = (aLo + bLo) >>> 0;
+      c1 = s1 < aLo ? 1 : 0;
+      s2 = (s1 + twoMulLo) >>> 0;
+      c2 = s2 < s1 ? 1 : 0;
+      buf[ai] = s2;
+      buf[ai + 1] = (buf[ai + 1] + buf[bi + 1] + twoMulHi + c1 + c2) >>> 0;
+
+      tLo = buf[di] ^ buf[ai]; tHi = buf[di + 1] ^ buf[ai + 1];
+      buf[di] = ((tLo >>> 16) | (tHi << 16)) >>> 0;
+      buf[di + 1] = ((tHi >>> 16) | (tLo << 16)) >>> 0;
+
+      cLo = buf[ci]; dLo = buf[di];
+      mul = Math.imul(cLo, dLo) >>> 0;
+      a0 = cLo & 0xffff; a1 = cLo >>> 16; b0 = dLo & 0xffff; b1 = dLo >>> 16;
+      p00 = a0 * b0; p01 = a0 * b1; p10 = a1 * b0; p11 = a1 * b1;
+      mid = (p01 & 0xffff) + (p10 & 0xffff) + (p00 >>> 16);
+      mulHi = (p11 + (p01 >>> 16) + (p10 >>> 16) + (mid >>> 16)) >>> 0;
+      twoMulLo = (mul << 1) >>> 0;
+      twoMulHi = ((mulHi << 1) | (mul >>> 31)) >>> 0;
+
+      s1 = (cLo + dLo) >>> 0;
+      c1 = s1 < cLo ? 1 : 0;
+      s2 = (s1 + twoMulLo) >>> 0;
+      c2 = s2 < s1 ? 1 : 0;
+      buf[ci] = s2;
+      buf[ci + 1] = (buf[ci + 1] + buf[di + 1] + twoMulHi + c1 + c2) >>> 0;
+
+      tLo = buf[bi] ^ buf[ci]; tHi = buf[bi + 1] ^ buf[ci + 1];
+      buf[bi] = ((tLo << 1) | (tHi >>> 31)) >>> 0;
+      buf[bi + 1] = ((tHi << 1) | (tLo >>> 31)) >>> 0;
+    }
+
+    g(i0, i4, i8, i12);
+    g(i1, i5, i9, i13);
+    g(i2, i6, i10, i14);
+    g(i3, i7, i11, i15);
+    g(i0, i5, i10, i15);
+    g(i1, i6, i11, i12);
+    g(i2, i7, i8, i13);
+    g(i3, i4, i9, i14);
+  }
+
+  function argon2Compress(x, y, dst, xorWrite) {
+    for (let i = 0; i < 256; i++) tmpR[i] = (x[i] ^ y[i]) >>> 0;
+    tmpZ.set(tmpR, 0);
+
+    for (let r = 0; r < 8; r++) {
+      const b = r * 16;
+      a2Round(tmpZ, b, b+1, b+2, b+3, b+4, b+5, b+6, b+7, b+8, b+9, b+10, b+11, b+12, b+13, b+14, b+15);
+    }
+    for (let c = 0; c < 8; c++) {
+      const b = c * 2;
+      a2Round(tmpZ, b, b+1, b+16, b+17, b+32, b+33, b+48, b+49, b+64, b+65, b+80, b+81, b+96, b+97, b+112, b+113);
+    }
+
+    if (xorWrite) {
+      for (let i = 0; i < 256; i++) dst[i] = (dst[i] ^ tmpZ[i] ^ tmpR[i]) >>> 0;
+    } else {
+      for (let i = 0; i < 256; i++) dst[i] = (tmpZ[i] ^ tmpR[i]) >>> 0;
+    }
+  }
+
+  async function deriveArgon2id(
+    passwordBytes,
+    saltBytes,
+    memoryKiB,
+    iterations,
+    parallelism,
+    outLen = 32,
+    onPassProgress = null,
+    secretK = new Uint8Array(0),
+    assocX = new Uint8Array(0)
+  ) {
+    function le32(v) {
+      const b = new Uint8Array(4);
+      new DataView(b.buffer).setUint32(0, v >>> 0, true);
+      return b;
+    }
+
+    const h0Input = concatBytes(
+      le32(parallelism),
+      le32(outLen),
+      le32(memoryKiB),
+      le32(iterations),
+      le32(0x13),
+      le32(2),
+      le32(passwordBytes.length), passwordBytes,
+      le32(saltBytes.length), saltBytes,
+      le32(secretK.length), secretK,
+      le32(assocX.length), assocX
+    );
+    const h0 = blake2b(h0Input, 64);
+
+    const segmentLength = Math.floor(memoryKiB / (4 * parallelism));
+    const laneBlocks = segmentLength * 4;
+    const totalBlocks = laneBlocks * parallelism;
+    const mem = new Uint32Array(totalBlocks * 256);
+
+    for (let l = 0; l < parallelism; l++) {
+      const b0Bytes = argon2HPrime(concatBytes(h0, le32(0), le32(l)), 1024);
+      const b1Bytes = argon2HPrime(concatBytes(h0, le32(1), le32(l)), 1024);
+      mem.set(new Uint32Array(b0Bytes.buffer), (l * laneBlocks + 0) * 256);
+      mem.set(new Uint32Array(b1Bytes.buffer), (l * laneBlocks + 1) * 256);
+    }
+
+    const zeroBlk = new Uint32Array(256);
+    const addrIn = new Uint32Array(256);
+    const addrOut = new Uint32Array(256);
+
+    for (let r = 0; r < iterations; r++) {
+      for (let sl = 0; sl < 4; sl++) {
+        for (let l = 0; l < parallelism; l++) {
+          const dataIndep = (r === 0 && sl < 2);
+          let addrCounter = 0;
+          let addrOffset = 256;
+
+          const startIdx = (r === 0 && sl === 0) ? 2 : 0;
+          for (let idx = startIdx; idx < segmentLength; idx++) {
+            const currIdx = sl * segmentLength + idx;
+            const prevIdx = currIdx === 0 ? (laneBlocks - 1) : (currIdx - 1);
+            const prevOff = (l * laneBlocks + prevIdx) * 256;
+            const currOff = (l * laneBlocks + currIdx) * 256;
+
+            let j1, j2;
+            if (dataIndep) {
+              if (addrOffset >= 256) {
+                addrCounter++;
+                addrIn.fill(0);
+                addrIn[0] = r;
+                addrIn[2] = l;
+                addrIn[4] = sl;
+                addrIn[6] = laneBlocks;
+                addrIn[8] = iterations;
+                addrIn[10] = 2;
+                addrIn[12] = addrCounter;
+                argon2Compress(zeroBlk, addrIn, addrOut, false);
+                argon2Compress(zeroBlk, addrOut, addrOut, false);
+                addrOffset = 0;
+              }
+              j1 = addrOut[addrOffset];
+              j2 = addrOut[addrOffset + 1];
+              addrOffset += 2;
+            } else {
+              j1 = mem[prevOff];
+              j2 = mem[prevOff + 1];
+            }
+
+            const refLane = (r === 0 && sl === 0) ? l : (j2 % parallelism);
+            const sameLane = (refLane === l);
+            let W;
+            if (r === 0) {
+              W = sl === 0 ? (idx - 1) : (sl * segmentLength + (sameLane ? (idx - 1) : 0));
+            } else {
+              W = laneBlocks - segmentLength + (sameLane ? (idx - 1) : 0);
+            }
+
+            const j1Big = BigInt(j1);
+            const x = (j1Big * j1Big) >> 32n;
+            const y = (BigInt(W) * x) >> 32n;
+            const zz = W - 1 - Number(y);
+            const startPos = r === 0 ? 0 : (((sl + 1) % 4) * segmentLength);
+            const refIdx = (startPos + zz) % laneBlocks;
+            const refOff = (refLane * laneBlocks + refIdx) * 256;
+
+            argon2Compress(
+              mem.subarray(prevOff, prevOff + 256),
+              mem.subarray(refOff, refOff + 256),
+              mem.subarray(currOff, currOff + 256),
+              r > 0
+            );
+          }
+        }
+        if (onPassProgress) {
+          const step = r * 4 + sl + 1;
+          onPassProgress(step / (iterations * 4));
+          await new Promise(res => setTimeout(res, 0));
+        }
+      }
+    }
+
+    const finalBlk = new Uint32Array(256);
+    for (let l = 0; l < parallelism; l++) {
+      const lastOff = (l * laneBlocks + (laneBlocks - 1)) * 256;
+      for (let i = 0; i < 256; i++) finalBlk[i] ^= mem[lastOff + i];
+    }
+
+    const finalBytes = new Uint8Array(finalBlk.buffer);
+    const derived = argon2HPrime(finalBytes, outLen);
+    mem.fill(0);
+    finalBlk.fill(0);
+    h0.fill(0);
+    return derived;
+  }
+
+  async function sha256(bytes) {
+    return new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  }
+
+  async function sha512(bytes) {
+    return new Uint8Array(await crypto.subtle.digest('SHA-512', bytes));
+  }
+
+  async function hkdfSha512(ikm, salt, infoStr, outLen) {
+    const baseKey = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits(
+      {
+        name: 'HKDF',
+        hash: 'SHA-512',
+        salt: salt,
+        info: new TextEncoder().encode(infoStr)
+      },
+      baseKey,
+      outLen * 8
+    );
+    return new Uint8Array(bits);
+  }
+
+  async function importAesGcmKey(rawKey32) {
+    return crypto.subtle.importKey('raw', rawKey32, { name: 'AES-GCM' }, false, ['decrypt']);
+  }
+
+  async function aes256GcmDecrypt(cryptoKey, iv12, ciphertextWithTag, aad) {
+    const plainBuf = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: iv12, additionalData: aad, tagLength: 128 },
+      cryptoKey,
+      ciphertextWithTag
+    );
+    return new Uint8Array(plainBuf);
+  }
+
+  const MAGIC = [0x45, 0x44, 0x4d, 0x43];
+  const VERSION_1 = 0x01;
+  const FLAG_KEYFILE = 0x01;
+  const FLAG_PADDING = 0x02;
+  const KDF_ARGON2ID = 0x01;
+  const CIPHER_CASCADE_V1 = 0x01;
+  const HEADER_PREFIX_SIZE = 49;
+  const SLOT_HEADER_SIZE = 3;
+  const SLOT_TYPE_PASSWORD = 0x01;
+  const PASSWORD_SLOT_PAYLOAD_LEN = 104;
+
+  function parseEdmcHeader(buf) {
+    if (buf.length < HEADER_PREFIX_SIZE + SLOT_HEADER_SIZE) return null;
+    for (let i = 0; i < 4; i++) {
+      if (buf[i] !== MAGIC[i]) return null;
+    }
+    if (buf[4] !== VERSION_1) return null;
+
+    const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+    const flags = buf[5];
+    const kdfId = buf[6];
+    const memoryKiB = dv.getUint32(7, false);
+    const iterations = dv.getUint16(11, false);
+    const parallelism = buf[13];
+    const cipherSuite = buf[14];
+    const chunkExp = buf[15];
+    const salt = buf.slice(16, 48);
+    const slotCount = buf[48];
+
+    if (kdfId !== KDF_ARGON2ID) return null;
+    if (memoryKiB < 1024 || memoryKiB > 512 * 1024 || iterations < 1 || iterations > 64 || parallelism < 1 || parallelism > 8) {
+      return null;
+    }
+    if (cipherSuite !== CIPHER_CASCADE_V1 || chunkExp < 12 || chunkExp > 22 || slotCount < 1 || slotCount > 16) {
+      return null;
+    }
+
+    let pos = HEADER_PREFIX_SIZE;
+    const slots = [];
+    for (let i = 0; i < slotCount; i++) {
+      if (pos + SLOT_HEADER_SIZE > buf.length) return null;
+      const slotType = buf[pos];
+      const slotLen = dv.getUint16(pos + 1, false);
+      if (slotLen <= 0 || slotLen > 8192 || pos + SLOT_HEADER_SIZE + slotLen > buf.length) {
+        return null;
+      }
+      const payload = buf.slice(pos + SLOT_HEADER_SIZE, pos + SLOT_HEADER_SIZE + slotLen);
+      slots.push({ type: slotType, payload });
+      pos += SLOT_HEADER_SIZE + slotLen;
+    }
+
+    return {
+      headerPrefix: buf.slice(0, HEADER_PREFIX_SIZE),
+      flags,
+      keyfileRequired: (flags & FLAG_KEYFILE) !== 0,
+      paddingEnabled: (flags & FLAG_PADDING) !== 0,
+      memoryKiB,
+      iterations,
+      parallelism,
+      cipherSuite,
+      chunkExp,
+      chunkSize: 1 << chunkExp,
+      salt,
+      slotCount,
+      slots,
+      headerLength: pos
+    };
+  }
+
+  async function computeImmutablePrefixHash(prefix) {
+    const immutable = new Uint8Array(40);
+    immutable.set(prefix.subarray(0, 5), 0);
+    immutable[5] = prefix[5] & FLAG_PADDING;
+    immutable[6] = prefix[14];
+    immutable[7] = prefix[15];
+    immutable.set(prefix.subarray(16, 48), 8);
+    return sha256(immutable);
+  }
+
+  async function buildPasswordIkm(passwordStr, keyfileBytes) {
+    const pwBytes = new TextEncoder().encode(passwordStr);
+    const lenBytes = u32be(pwBytes.length);
+    let combined;
+    if (keyfileBytes && keyfileBytes.length > 0) {
+      const kfHash = await sha512(keyfileBytes);
+      combined = concatBytes(lenBytes, pwBytes, new Uint8Array([0x01]), kfHash);
+      kfHash.fill(0);
+    } else {
+      combined = concatBytes(lenBytes, pwBytes, new Uint8Array([0x00]));
+    }
+    pwBytes.fill(0);
+    const ikm = await sha512(combined);
+    combined.fill(0);
+    return ikm;
+  }
+
+  function buildNonce24(base16, chunkIndex) {
+    const out = new Uint8Array(24);
+    out.set(base16, 0);
+    out.set(u64be(chunkIndex), 16);
+    return out;
+  }
+
+  function buildNonce12(base4, chunkIndex) {
+    const out = new Uint8Array(12);
+    out.set(base4, 0);
+    out.set(u64be(chunkIndex), 4);
+    return out;
+  }
+
+  let selectedContainerFile = null;
+  let parsedHeader = null;
+  let keyfileBytes = null;
+  let isBusy = false;
+
+  const $ = (id) => document.getElementById(id);
+
+  function applyTranslations() {
+    const t = I18N[lang];
+    document.documentElement.lang = lang;
+    $('btnLangEn').classList.toggle('active', lang === 'en');
+    $('btnLangRu').classList.toggle('active', lang === 'ru');
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      if (typeof t[key] === 'string') el.textContent = t[key];
+    });
+    $('passwordInput').placeholder = t.pw_placeholder;
+    $('btnTogglePw').textContent = $('passwordInput').type === 'password' ? t.btn_show : t.btn_hide;
+    if (parsedHeader) {
+      $('headerValidBanner').textContent = t.hdr_valid(parsedHeader);
+      $('keyfileHint').textContent = parsedHeader.keyfileRequired ? t.kf_hint_req : t.kf_hint_opt;
+    } else {
+      $('keyfileHint').textContent = t.kf_hint_auto;
+    }
+    if (selectedContainerFile) {
+      $('containerSize').textContent = formatBytes(selectedContainerFile.size);
+    }
+    if (keyfileBytes) {
+      $('keyfileSize').textContent = formatBytes(keyfileBytes.length);
+    }
+    updateDecryptButtonState();
+  }
+
+  function updateDecryptButtonState() {
+    const hasPw = $('passwordInput').value.length > 0;
+    const kfOk = !parsedHeader || !parsedHeader.keyfileRequired || (keyfileBytes && keyfileBytes.length > 0);
+    $('btnDecrypt').disabled = isBusy || !selectedContainerFile || !parsedHeader || !hasPw || !kfOk;
+  }
+
+  async function handleContainerSelected(file) {
+    if (!file) return;
+    selectedContainerFile = file;
+    parsedHeader = null;
+    $('resultOkBanner').classList.add('hidden');
+    $('resultErrBanner').classList.add('hidden');
+    $('clearRow').classList.add('hidden');
+
+    $('containerChip').classList.remove('hidden');
+    $('containerName').textContent = file.name;
+    $('containerSize').textContent = formatBytes(file.size);
+
+    const sampleLen = Math.min(file.size, 8192);
+    const sampleBuf = new Uint8Array(await file.slice(0, sampleLen).arrayBuffer());
+    const info = parseEdmcHeader(sampleBuf);
+    if (!info) {
+      $('headerValidBanner').classList.add('hidden');
+      $('headerInvalidBanner').classList.remove('hidden');
+      $('headerInvalidBanner').textContent = I18N[lang].hdr_invalid;
+    } else {
+      parsedHeader = info;
+      $('headerInvalidBanner').classList.add('hidden');
+      $('headerValidBanner').classList.remove('hidden');
+      $('headerValidBanner').textContent = I18N[lang].hdr_valid(info);
+      $('keyfileHint').textContent = info.keyfileRequired ? I18N[lang].kf_hint_req : I18N[lang].kf_hint_opt;
+    }
+    updateDecryptButtonState();
+  }
+
+  async function handleKeyfileSelected(file) {
+    if (!file) return;
+    $('keyfileWarnBanner').classList.add('hidden');
+    if (file.size === 0) {
+      $('keyfileWarnBanner').textContent = I18N[lang].kf_empty;
+      $('keyfileWarnBanner').classList.remove('hidden');
+      return;
+    }
+    if (file.size > 16 * 1024 * 1024) {
+      $('keyfileWarnBanner').textContent = I18N[lang].kf_too_large;
+      $('keyfileWarnBanner').classList.remove('hidden');
+      return;
+    }
+    if (keyfileBytes) keyfileBytes.fill(0);
+    keyfileBytes = new Uint8Array(await file.arrayBuffer());
+    $('keyfileChip').classList.remove('hidden');
+    $('keyfileName').textContent = file.name;
+    $('keyfileSize').textContent = formatBytes(file.size);
+    $('btnClearKeyfile').classList.remove('hidden');
+    updateDecryptButtonState();
+  }
+
+  function setProgress(stageText, pct) {
+    $('progressWrap').classList.remove('hidden');
+    $('progressStage').textContent = stageText;
+    const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+    $('progressPct').textContent = `${clamped}%`;
+    $('progressFill').style.width = `${clamped}%`;
+  }
+
+  async function runDecryption() {
+    if (!selectedContainerFile || !parsedHeader || isBusy) return;
+    isBusy = true;
+    updateDecryptButtonState();
+    $('resultOkBanner').classList.add('hidden');
+    $('resultErrBanner').classList.add('hidden');
+
+    const t = I18N[lang];
+    const t0 = performance.now();
+    let ikm = null, kek = null, masterFileKey = null;
+    let xcKey = null, aesKeyRaw = null, nonceBaseXc = null, nonceBaseAes = null;
+
+    try {
+      const pwSlot = parsedHeader.slots.find((s) => s.type === SLOT_TYPE_PASSWORD && s.payload.length === PASSWORD_SLOT_PAYLOAD_LEN);
+      if (!pwSlot) throw new Error('No password slot found');
+
+      setProgress(t.stage_kdf, 4);
+      await new Promise((r) => setTimeout(r, 15));
+
+      ikm = await buildPasswordIkm(
+        $('passwordInput').value,
+        parsedHeader.keyfileRequired ? keyfileBytes : null
+      );
+
+      kek = await deriveArgon2id(
+        ikm,
+        parsedHeader.salt,
+        parsedHeader.memoryKiB,
+        parsedHeader.iterations,
+        parsedHeader.parallelism,
+        32,
+        (ratio) => setProgress(t.stage_kdf, 5 + ratio * 30)
+      );
+
+      const wrapAad = new Uint8Array(HEADER_PREFIX_SIZE + SLOT_HEADER_SIZE);
+      wrapAad.set(parsedHeader.headerPrefix, 0);
+      wrapAad[HEADER_PREFIX_SIZE] = SLOT_TYPE_PASSWORD;
+      new DataView(wrapAad.buffer).setUint16(HEADER_PREFIX_SIZE + 1, PASSWORD_SLOT_PAYLOAD_LEN, false);
+
+      const wrapNonce = pwSlot.payload.subarray(0, 24);
+      const wrappedMfk = pwSlot.payload.subarray(24, PASSWORD_SLOT_PAYLOAD_LEN);
+      masterFileKey = xChaCha20Poly1305Decrypt(kek, wrapNonce, wrappedMfk, wrapAad);
+      if (masterFileKey.length !== 64) throw new Error('Invalid master key size');
+
+      xcKey = await hkdfSha512(masterFileKey, parsedHeader.salt, 'edmc-v1-xchacha20-key', 32);
+      aesKeyRaw = await hkdfSha512(masterFileKey, parsedHeader.salt, 'edmc-v1-aes256-key', 32);
+      nonceBaseXc = await hkdfSha512(masterFileKey, parsedHeader.salt, 'edmc-v1-xchacha20-nonce-base', 16);
+      nonceBaseAes = await hkdfSha512(masterFileKey, parsedHeader.salt, 'edmc-v1-aes256-nonce-base', 4);
+
+      const aesCryptoKey = await importAesGcmKey(aesKeyRaw);
+      const immutablePrefixHash = await computeImmutablePrefixHash(parsedHeader.headerPrefix);
+
+      let offset = parsedHeader.headerLength;
+      const fileSize = selectedContainerFile.size;
+      let chunkIndex = 0;
+      let originalFilename = 'decrypted_file';
+      let originalFileSize = 0;
+      let payloadWritten = 0;
+      let sawFinalChunk = false;
+      const outParts = [];
+
+      while (offset < fileSize) {
+        if (sawFinalChunk) throw new Error('Unexpected trailing bytes after final chunk');
+        if (offset + 4 > fileSize) throw new Error('Truncated chunk length prefix');
+
+        const lenBytes = new Uint8Array(await selectedContainerFile.slice(offset, offset + 4).arrayBuffer());
+        const encLen = new DataView(lenBytes.buffer).getUint32(0, false);
+        offset += 4;
+
+        if (encLen <= 32 || encLen > parsedHeader.chunkSize + 1024 || offset + encLen > fileSize) {
+          throw new Error(`Corrupted chunk at index ${chunkIndex}`);
+        }
+
+        const encChunk = new Uint8Array(await selectedContainerFile.slice(offset, offset + encLen).arrayBuffer());
+        offset += encLen;
+
+        const aesIv = buildNonce12(nonceBaseAes, chunkIndex);
+        const xcNonce = buildNonce24(nonceBaseXc, chunkIndex);
+
+        let plainChunk = null;
+        for (const isFinal of [false, true]) {
+          const chunkAad = concatBytes(
+            immutablePrefixHash,
+            u64be(chunkIndex),
+            new Uint8Array([isFinal ? 0x01 : 0x00])
+          );
+          try {
+            const inner = await aes256GcmDecrypt(aesCryptoKey, aesIv, encChunk, chunkAad);
+            try {
+              plainChunk = xChaCha20Poly1305Decrypt(xcKey, xcNonce, inner, chunkAad);
+              if (isFinal) sawFinalChunk = true;
+              break;
+            } finally {
+              inner.fill(0);
+            }
+          } catch (_) {
+          }
+        }
+        if (!plainChunk) throw new Error(`Chunk ${chunkIndex} failed AEAD authentication`);
+
+        let dataStart = 0;
+        if (chunkIndex === 0) {
+          if (plainChunk.length < 14) throw new Error('Corrupted chunk 0 metadata');
+          const mdv = new DataView(plainChunk.buffer, plainChunk.byteOffset, plainChunk.byteLength);
+          const nameLen = mdv.getUint16(0, false);
+          if (2 + nameLen + 8 + 4 > plainChunk.length) throw new Error('Truncated metadata');
+          originalFilename = new TextDecoder().decode(plainChunk.subarray(2, 2 + nameLen)) || 'decrypted_file';
+          const hi = mdv.getUint32(2 + nameLen, false);
+          const lo = mdv.getUint32(2 + nameLen + 4, false);
+          originalFileSize = hi * 0x100000000 + lo;
+          dataStart = 2 + nameLen + 8 + 4;
+        }
+
+        const avail = plainChunk.length - dataStart;
+        const remaining = originalFileSize - payloadWritten;
+        if (avail > 0 && remaining > 0) {
+          const toTake = Math.min(avail, remaining);
+          outParts.push(plainChunk.slice(dataStart, dataStart + toTake));
+          payloadWritten += toTake;
+        }
+        plainChunk.fill(0);
+
+        const streamRatio = fileSize > parsedHeader.headerLength
+          ? (offset - parsedHeader.headerLength) / (fileSize - parsedHeader.headerLength)
+          : 1;
+        setProgress(t.stage_stream, 35 + streamRatio * 65);
+        chunkIndex++;
+      }
+
+      if (!sawFinalChunk || payloadWritten !== originalFileSize) {
+        throw new Error('Container truncated before final authenticated chunk');
+      }
+
+      const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+      const blob = new Blob(outParts, { type: 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = originalFilename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 15000);
+
+      $('resultOkBanner').textContent = t.dec_ok(originalFilename, formatBytes(originalFileSize), elapsed);
+      $('resultOkBanner').classList.remove('hidden');
+      $('clearRow').classList.remove('hidden');
+    } catch (err) {
+      $('progressWrap').classList.add('hidden');
+      $('resultErrBanner').textContent = t.err_wrong_auth;
+      $('resultErrBanner').classList.remove('hidden');
+    } finally {
+      zeroBytes(ikm, kek, masterFileKey, xcKey, aesKeyRaw, nonceBaseXc, nonceBaseAes);
+      isBusy = false;
+      updateDecryptButtonState();
+    }
+  }
+
+  async function runSelfTest() {
+    const t = I18N[lang];
+    const banner = $('selfTestBanner');
+    banner.className = 'banner banner-green';
+    banner.textContent = t.selftest_running;
+    banner.classList.remove('hidden');
+    await new Promise((r) => setTimeout(r, 20));
+
+    const t0 = performance.now();
+    try {
+      const pw = new Uint8Array(32).fill(0x01);
+      const salt = new Uint8Array(16).fill(0x02);
+      const secret = new Uint8Array(8).fill(0x03);
+      const assoc = new Uint8Array(12).fill(0x04);
+      const tag = await deriveArgon2id(pw, salt, 32, 3, 1, 32, null, secret, assoc);
+      const gotHex = Array.from(tag).map((b) => b.toString(16).padStart(2, '0')).join('');
+      const expHex = '0d640df58d78766c08c037a34a8b53c9d01ef0452d75b65eb52520e96b01e659';
+      if (gotHex !== expHex) throw new Error(`Argon2id vector mismatch: ${gotHex}`);
+
+      const hexToBytes = (h) => new Uint8Array(h.match(/.{2}/g).map((x) => parseInt(x, 16)));
+      const xKey = hexToBytes('808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f');
+      const xNonce = hexToBytes('404142434445464748494a4b4c4d4e4f5051525354555657');
+      const xAad = hexToBytes('50515253c0c1c2c3c4c5c6c7');
+      const xCt = hexToBytes(
+        'bd6d179d3e83d43b9576579493c0e939572a1700252bfaccbed2902c21396cbb' +
+        '731c7f1b0b4aa6440bf3a82f4eda7e39ae64c6708c54c216cb96b72e1213b452' +
+        '2f8c9ba40db5d945b11b69b982c1bb9e3f3fac2bc369488f76b2383565d3fff9' +
+        '21f9664c97637da9768812f615c68b13b52ec0875924c1c7987947deafd8780acf49'
+      );
+      const xPt = xChaCha20Poly1305Decrypt(xKey, xNonce, xCt, xAad);
+      const expectedText = "Ladies and Gentlemen of the class of '99: If I could offer you only one tip for the future, sunscreen would be it.";
+      if (new TextDecoder().decode(xPt) !== expectedText) throw new Error('XChaCha20-Poly1305 vector mismatch');
+
+      const sec = ((performance.now() - t0) / 1000).toFixed(2);
+      banner.textContent = t.selftest_ok(sec);
+    } catch (e) {
+      banner.className = 'banner banner-red';
+      banner.textContent = `Self-test error: ${e.message}`;
+    }
+  }
+
+  $('btnLangEn').addEventListener('click', () => { lang = 'en'; applyTranslations(); });
+  $('btnLangRu').addEventListener('click', () => { lang = 'ru'; applyTranslations(); });
+
+  $('dropZone').addEventListener('click', () => $('containerInput').click());
+  $('dropZone').addEventListener('dragover', (e) => { e.preventDefault(); $('dropZone').classList.add('dragover'); });
+  $('dropZone').addEventListener('dragleave', () => $('dropZone').classList.remove('dragover'));
+  $('dropZone').addEventListener('drop', (e) => {
+    e.preventDefault();
+    $('dropZone').classList.remove('dragover');
+    if (e.dataTransfer && e.dataTransfer.files[0]) handleContainerSelected(e.dataTransfer.files[0]);
+  });
+  $('containerInput').addEventListener('change', (e) => handleContainerSelected(e.target.files[0]));
+
+  $('passwordInput').addEventListener('input', updateDecryptButtonState);
+  $('btnTogglePw').addEventListener('click', () => {
+    const inp = $('passwordInput');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    $('btnTogglePw').textContent = inp.type === 'password' ? I18N[lang].btn_show : I18N[lang].btn_hide;
+  });
+
+  $('btnPickKeyfile').addEventListener('click', () => $('keyfileInput').click());
+  $('keyfileInput').addEventListener('change', (e) => handleKeyfileSelected(e.target.files[0]));
+  $('btnClearKeyfile').addEventListener('click', () => {
+    if (keyfileBytes) { keyfileBytes.fill(0); keyfileBytes = null; }
+    $('keyfileInput').value = '';
+    $('keyfileChip').classList.add('hidden');
+    $('btnClearKeyfile').classList.add('hidden');
+    $('keyfileWarnBanner').classList.add('hidden');
+    updateDecryptButtonState();
+  });
+
+  $('btnDecrypt').addEventListener('click', runDecryption);
+  $('btnSelfTest').addEventListener('click', runSelfTest);
+
+  $('btnResetAll').addEventListener('click', () => {
+    selectedContainerFile = null;
+    parsedHeader = null;
+    if (keyfileBytes) { keyfileBytes.fill(0); keyfileBytes = null; }
+    $('containerInput').value = '';
+    $('keyfileInput').value = '';
+    $('passwordInput').value = '';
+    $('containerChip').classList.add('hidden');
+    $('headerValidBanner').classList.add('hidden');
+    $('headerInvalidBanner').classList.add('hidden');
+    $('keyfileChip').classList.add('hidden');
+    $('btnClearKeyfile').classList.add('hidden');
+    $('keyfileWarnBanner').classList.add('hidden');
+    $('progressWrap').classList.add('hidden');
+    $('resultOkBanner').classList.add('hidden');
+    $('resultErrBanner').classList.add('hidden');
+    $('clearRow').classList.add('hidden');
+    applyTranslations();
+  });
+
+  applyTranslations();
+})();
+</script>
+</body>
+</html>
