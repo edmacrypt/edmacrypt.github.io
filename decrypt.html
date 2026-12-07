@@ -719,11 +719,11 @@
       kf_empty: 'Warning: Selected Keyfile is empty (0 B).',
       err_wrong_auth: 'Decryption failed: wrong password, wrong Keyfile, or corrupted container.',
       selftest_running: 'Running RFC 9106 Argon2id, RFC 8439, XChaCha20-Poly1305 & .edmc v1 TLV self-tests…',
-      selftest_ok: (sec) => `All 5 cryptographic checks passed in ${sec} s (RFC 9106 & libargon2 4 MiB Argon2id, RFC 8439, XChaCha20-Poly1305, .edmc v1 TLV).`,
+      selftest_ok: (sec) => `All 5 cryptographic checks passed in ${sec} s (RFC 9106 & libargon2 4 MB Argon2id, RFC 8439, XChaCha20-Poly1305, .edmc v1 TLV).`,
       hdr_valid: (info) =>
         `EdmaCrypt container (.edmc v1) • Header: ${info.headerLength} B (${info.slotCount} ${info.slotCount === 1 ? 'slot' : 'slots'})
 ` +
-        `Argon2id: ${Math.round(info.memoryKiB / 1024)} MiB, ${info.iterations} ${info.iterations === 1 ? 'iteration' : 'iterations'}
+        `Argon2id: ${Math.round(info.memoryKiB / 1024)} MB, ${info.iterations} ${info.iterations === 1 ? 'iteration' : 'iterations'}
 ` +
         `Keyfile: ${info.keyfileRequired ? 'Required' : 'Not required'}`,
       dec_ok: (name, sizeStr, sec) =>
@@ -2087,7 +2087,7 @@ Restored: ${name} (${sizeStr})`
       );
       const got4mHex = Array.from(tag4m).map((b) => b.toString(16).padStart(2, '0')).join('');
       const exp4mHex = 'c885b78ca85ce3a260677140728184a30addeafc8ffd64d2cbfc144440269707';
-      if (got4mHex !== exp4mHex) throw new Error(`Argon2id 4 MiB mismatch: ${got4mHex}`);
+      if (got4mHex !== exp4mHex) throw new Error(`Argon2id 4 MB mismatch: ${got4mHex}`);
 
       // 3. Official RFC 8439 Section 2.8.2 ChaCha20-Poly1305 vector
       const expectedSunscreen = "Ladies and Gentlemen of the class of '99: If I could offer you only one tip for the future, sunscreen would be it.";
