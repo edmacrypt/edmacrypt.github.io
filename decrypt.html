@@ -23,8 +23,8 @@
     --border: rgba(255, 255, 255, 0.10);
     --border-strong: rgba(255, 255, 255, 0.18);
     --text: #f5f5f7;
-    --text-2: rgba(235, 235, 245, 0.68);
-    --text-3: rgba(235, 235, 245, 0.42);
+    --text-2: rgba(235, 235, 245, 0.72);
+    --text-3: rgba(235, 235, 245, 0.58);
     --blue: #0a84ff;
     --blue-hover: #2997ff;
     --blue-soft: rgba(10, 132, 255, 0.15);
@@ -38,6 +38,7 @@
     --radius-lg: 16px;
     --radius-md: 12px;
     --max-w: 680px;
+    --nav-max-w: 820px;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -60,6 +61,7 @@
       var(--bg);
   }
 
+  /* Unified site header matching index.html, privacy.html, terms.html */
   .site-header {
     position: sticky;
     top: 0;
@@ -71,19 +73,20 @@
   }
 
   .nav-inner {
-    max-width: var(--max-w);
+    max-width: var(--nav-max-w);
     margin: 0 auto;
-    padding: 13px 18px;
+    padding: 13px 20px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 12px 18px;
   }
 
   .brand {
     display: inline-flex;
     align-items: center;
     gap: 10px;
+    margin-right: auto;
     color: var(--text);
     font-weight: 700;
     font-size: 1.05rem;
@@ -101,28 +104,26 @@
   }
   .brand-mark img { width: 30px; height: 30px; display: block; }
 
-  .brand-badge {
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--blue);
-    background: var(--blue-soft);
-    padding: 3px 9px;
-    border-radius: 999px;
-    white-space: nowrap;
-  }
-
-  .nav-right {
+  .nav-links {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 16px;
   }
 
-  .nav-link {
+  .nav-links a {
     color: var(--text-2);
-    font-size: 0.86rem;
+    font-size: 0.88rem;
+    font-weight: 500;
     text-decoration: none;
+    transition: color 0.15s ease;
   }
-  .nav-link:hover { color: var(--text); }
+  .nav-links a:hover,
+  .nav-links a.active {
+    color: var(--text);
+  }
+  .nav-links a.active {
+    font-weight: 650;
+  }
 
   .lang-switch {
     display: inline-flex;
@@ -130,6 +131,7 @@
     border: 1px solid var(--border);
     border-radius: 999px;
     padding: 2px;
+    flex-shrink: 0;
   }
 
   .lang-btn {
@@ -152,7 +154,7 @@
     width: 100%;
     max-width: var(--max-w);
     margin: 0 auto;
-    padding: 26px 18px 48px;
+    padding: 28px 18px 48px;
     flex: 1;
   }
 
@@ -160,27 +162,31 @@
     margin-bottom: 22px;
   }
 
+  /* Fixed pill layout: inline-block with inline dot so wrapped text aligns cleanly */
   .pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
+    display: inline-block;
+    max-width: 100%;
+    padding: 6px 14px;
     font-size: 0.78rem;
     font-weight: 600;
+    line-height: 1.4;
     color: var(--green);
     background: var(--green-soft);
     border: 1px solid rgba(48, 209, 88, 0.24);
-    padding: 4px 11px;
     border-radius: 999px;
     margin-bottom: 12px;
   }
 
   .pill-dot {
+    display: inline-block;
     width: 7px;
     height: 7px;
     border-radius: 50%;
     background: var(--green);
-    display: inline-block;
-    flex-shrink: 0;
+    box-shadow: 0 0 8px rgba(48, 209, 88, 0.7);
+    vertical-align: middle;
+    margin-right: 7px;
+    transform: translateY(-1px);
   }
 
   h1 {
@@ -202,6 +208,25 @@
     border-radius: var(--radius-xl);
     padding: 20px;
     margin-bottom: 16px;
+    transition: border-color 0.18s ease, opacity 0.18s ease;
+  }
+
+  .card.card-muted {
+    border-color: rgba(255, 255, 255, 0.06);
+    background: #101012;
+  }
+
+  .card.card-muted .card-title,
+  .card.card-muted .subtitle {
+    color: var(--text-3);
+  }
+
+  .card-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
   }
 
   .step-label {
@@ -211,6 +236,33 @@
     text-transform: uppercase;
     color: var(--blue);
     margin-bottom: 6px;
+  }
+
+  .card-head-row .step-label {
+    margin-bottom: 0;
+  }
+
+  .status-badge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .status-badge-opt {
+    color: var(--text-2);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .status-badge-req {
+    color: #ffd599;
+    background: var(--orange-soft);
+    border: 1px solid rgba(255, 159, 10, 0.30);
+  }
+  .status-badge-ok {
+    color: #b7f7c6;
+    background: var(--green-soft);
+    border: 1px solid rgba(48, 209, 88, 0.28);
   }
 
   .card-title {
@@ -227,22 +279,28 @@
     padding: 22px 16px;
     text-align: center;
     cursor: pointer;
-    transition: border-color 0.18s ease, background 0.18s ease;
+    outline: none;
+    transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
   }
-  .drop-zone:hover, .drop-zone.dragover {
+  .drop-zone:hover,
+  .drop-zone.dragover {
     border-color: var(--blue);
     background: rgba(10, 132, 255, 0.08);
+  }
+  .drop-zone:focus-visible {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.35);
   }
 
   .drop-main {
     font-weight: 600;
     font-size: 0.96rem;
     color: var(--text);
-    margin-bottom: 4px;
+    margin-bottom: 5px;
   }
 
   .drop-sub {
-    font-size: 0.82rem;
+    font-size: 0.83rem;
     color: var(--text-3);
   }
 
@@ -275,7 +333,7 @@
     padding: 12px 14px;
     border-radius: var(--radius-md);
     font-size: 0.86rem;
-    line-height: 1.48;
+    line-height: 1.5;
     white-space: pre-line;
     overflow-wrap: anywhere;
   }
@@ -308,32 +366,38 @@
     border-radius: var(--radius-md);
     color: var(--text);
     font-size: 0.96rem;
-    padding: 12px 64px 12px 14px;
+    padding: 12px 76px 12px 14px;
     outline: none;
-    transition: border-color 0.15s ease;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  input[type="password"]::placeholder, input[type="text"]::placeholder {
+    color: var(--text-3);
   }
   input[type="password"]:focus, input[type="text"]:focus {
     border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.22);
   }
 
   .toggle-vis {
     position: absolute;
-    right: 10px;
+    right: 8px;
     background: transparent;
     border: none;
     color: var(--text-2);
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
-    padding: 6px 8px;
+    padding: 6px 9px;
+    border-radius: 8px;
   }
   .toggle-vis:hover { color: var(--text); }
+  .toggle-vis:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 
   .btn-row {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    margin-top: 10px;
+    margin-top: 12px;
   }
 
   .btn {
@@ -350,9 +414,9 @@
     transition: 0.16s ease;
     text-align: center;
   }
-  .btn:disabled {
-    opacity: 0.42;
-    cursor: not-allowed;
+  .btn:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
   }
 
   .btn-primary {
@@ -365,6 +429,12 @@
   .btn-primary:hover:not(:disabled) {
     background: var(--blue-hover);
   }
+  .btn-primary:disabled {
+    background: rgba(10, 132, 255, 0.22);
+    border-color: rgba(10, 132, 255, 0.34);
+    color: rgba(235, 235, 245, 0.72);
+    cursor: not-allowed;
+  }
 
   .btn-secondary {
     background: var(--surface-2);
@@ -374,11 +444,20 @@
   .btn-secondary:hover:not(:disabled) {
     background: var(--surface-3);
   }
+  .btn-secondary:disabled {
+    background: #17171a;
+    border-color: rgba(255, 255, 255, 0.08);
+    color: var(--text-3);
+    cursor: not-allowed;
+  }
 
   .btn-danger {
     background: var(--red-soft);
-    border-color: rgba(255, 69, 58, 0.28);
-    color: var(--red);
+    border-color: rgba(255, 69, 58, 0.30);
+    color: #ff6961;
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: rgba(255, 69, 58, 0.22);
   }
 
   .progress-wrap {
@@ -406,50 +485,89 @@
   }
 
   .spec-footer {
-    margin-top: 24px;
+    margin-top: 26px;
     padding-top: 18px;
     border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    font-size: 0.83rem;
+    color: var(--text-3);
+  }
+
+  .spec-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
     font-size: 0.82rem;
+  }
+  .footer-links a {
     color: var(--text-3);
+    text-decoration: none;
+  }
+  .footer-links a:hover {
+    color: var(--text);
   }
 
   .hidden { display: none !important; }
 
-  @media (max-width: 540px) {
-    .btn-row .btn { width: 100%; }
+  @media (max-width: 640px) {
+    .nav-inner { padding: 10px 16px; gap: 8px 12px; }
+    .brand { order: 1; font-size: 1.02rem; gap: 8px; }
+    .brand-mark, .brand-mark img { width: 26px; height: 26px; }
+    .lang-switch { order: 2; }
+    .nav-links {
+      order: 3;
+      flex: 1 0 100%;
+      justify-content: space-between;
+      flex-wrap: nowrap;
+      gap: 10px;
+      padding-top: 2px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-links a { font-size: 0.83rem; white-space: nowrap; flex-shrink: 0; }
+    .pill { font-size: 0.75rem; padding: 6px 12px; border-radius: 14px; }
+    main { padding: 22px 16px 44px; }
     h1 { font-size: 1.48rem; }
+    .btn-row .btn { width: 100%; }
   }
 </style>
 </head>
 <body>
   <header class="site-header">
     <div class="nav-inner">
-      <a class="brand" href="./index.html">
+      <a class="brand" id="brandLink" href="./index.html">
         <span class="brand-mark"><img src="./edmacrypt-logo-dark.svg" alt="" width="30" height="30" aria-hidden="true"></span>
         <span>EdmaCrypt</span>
-        <span class="brand-badge">.edmc v1</span>
       </a>
-      <div class="nav-right">
-        <a class="nav-link" href="./index.html" data-i18n="nav_home">Overview</a>
-        <div class="lang-switch" role="group" aria-label="Language">
-          <button type="button" class="lang-btn active" id="btnLangEn">EN</button>
-          <button type="button" class="lang-btn" id="btnLangRu">RU</button>
-        </div>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a id="navHome" href="./index.html" data-i18n="nav_home">Overview</a>
+        <a id="navDecrypt" href="./decrypt.html" class="active" aria-current="page" data-i18n="nav_decrypt">Decrypt</a>
+        <a id="navPrivacy" href="./privacy.html" data-i18n="nav_privacy">Privacy</a>
+        <a id="navTerms" href="./terms.html" data-i18n="nav_terms">Terms</a>
+        <a href="https://github.com/edmacrypt" rel="noopener noreferrer">GitHub</a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn active" id="btnLangEn" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" id="btnLangRu" aria-pressed="false">RU</button>
       </div>
     </div>
   </header>
 
   <main>
     <section class="hero">
-      <div class="pill">
-        <span class="pill-dot"></span>
-        <span data-i18n="pill_text">100% Offline • Zero Network Access • Browser Local</span>
-      </div>
+      <span class="pill"><span class="pill-dot" aria-hidden="true"></span><span data-i18n="pill_text">100% Offline • Zero Network Access • Browser Local</span></span>
       <h1 data-i18n="hero_title">Decrypt .edmc v1 Container</h1>
       <p class="subtitle" data-i18n="hero_sub">
         Standalone client-side decryptor for EdmaCrypt TLV containers. All Argon2id and cascade decryption runs strictly in your browser memory.
@@ -459,9 +577,9 @@
     <section class="card">
       <div class="step-label" data-i18n="step1_label">Step 1 • Container</div>
       <div class="card-title" data-i18n="step1_title">Select .edmc File</div>
-      <div class="drop-zone" id="dropZone" tabindex="0" role="button">
+      <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Choose or drop an .edmc container">
         <div class="drop-main" data-i18n="drop_main">Choose or drop an .edmc container</div>
-        <div class="drop-sub" data-i18n="drop_sub">Supports 156-byte TLV headers and streaming 64 KB chunks</div>
+        <div class="drop-sub" data-i18n="drop_sub">Supports 156-byte TLV headers and streaming 64 KB chunks</div>
         <input type="file" id="containerInput" class="hidden" accept=".edmc,application/octet-stream">
       </div>
 
@@ -470,26 +588,29 @@
         <span class="file-size" id="containerSize"></span>
       </div>
 
-      <div class="banner banner-green hidden" id="headerValidBanner"></div>
-      <div class="banner banner-red hidden" id="headerInvalidBanner"></div>
+      <div class="banner banner-green hidden" id="headerValidBanner" role="status"></div>
+      <div class="banner banner-red hidden" id="headerInvalidBanner" role="alert"></div>
     </section>
 
     <section class="card">
       <div class="step-label" data-i18n="step2_label">Step 2 • Credentials</div>
       <div class="card-title" data-i18n="step2_title">Master Password</div>
       <div class="field-row">
-        <input type="password" id="passwordInput" autocomplete="off" spellcheck="false" placeholder="Enter master password">
+        <input type="password" id="passwordInput" autocomplete="off" spellcheck="false" placeholder="Enter master password" aria-label="Master Password">
         <button type="button" class="toggle-vis" id="btnTogglePw" data-i18n="btn_show">Show</button>
       </div>
     </section>
 
-    <section class="card">
-      <div class="step-label" data-i18n="step3_label">Step 3 • Second Factor</div>
+    <section class="card" id="keyfileCard">
+      <div class="card-head-row">
+        <div class="step-label" data-i18n="step3_label">Step 3 • Second Factor</div>
+        <span class="status-badge status-badge-opt hidden" id="keyfileStatusBadge"></span>
+      </div>
       <div class="card-title" data-i18n="step3_title">Keyfile (512-bit)</div>
       <div class="subtitle" id="keyfileHint" data-i18n="kf_hint_auto">
         Required only if the container header specifies a Keyfile.
       </div>
-      <div class="btn-row">
+      <div class="btn-row" id="keyfileActionsRow">
         <button type="button" class="btn btn-secondary" id="btnPickKeyfile" data-i18n="btn_pick_kf">Select Keyfile</button>
         <button type="button" class="btn btn-danger hidden" id="btnClearKeyfile" data-i18n="btn_clear_kf">Remove</button>
         <input type="file" id="keyfileInput" class="hidden">
@@ -498,16 +619,16 @@
         <span class="file-name" id="keyfileName"></span>
         <span class="file-size" id="keyfileSize"></span>
       </div>
-      <div class="banner banner-orange hidden" id="keyfileWarnBanner"></div>
+      <div class="banner banner-orange hidden" id="keyfileWarnBanner" role="alert"></div>
     </section>
 
     <section class="card">
-      <div class="step-label" data-i18n="step4_label">Step 4 • Restore Original File</div>
+      <div class="step-label" data-i18n="step4_label">Step 4 • Restore File</div>
       <button type="button" class="btn btn-primary" id="btnDecrypt" disabled data-i18n="btn_decrypt">
         Decrypt &amp; Save Original File
       </button>
 
-      <div class="progress-wrap hidden" id="progressWrap">
+      <div class="progress-wrap hidden" id="progressWrap" aria-live="polite">
         <div class="progress-top">
           <span id="progressStage">Deriving key with Argon2id…</span>
           <span id="progressPct">0%</span>
@@ -517,8 +638,8 @@
         </div>
       </div>
 
-      <div class="banner banner-green hidden" id="resultOkBanner"></div>
-      <div class="banner banner-red hidden" id="resultErrBanner"></div>
+      <div class="banner banner-green hidden" id="resultOkBanner" role="status"></div>
+      <div class="banner banner-red hidden" id="resultErrBanner" role="alert"></div>
 
       <div class="btn-row hidden" id="clearRow">
         <button type="button" class="btn btn-secondary" id="btnResetAll" data-i18n="btn_reset">Clear Memory &amp; Reset</button>
@@ -526,28 +647,50 @@
     </section>
 
     <footer class="spec-footer">
-      <span data-i18n="footer_spec">Format: EDMC v1 TLV • Argon2id v1.3 → XChaCha20-Poly1305 → AES-256-GCM</span>
-      <button type="button" class="btn btn-secondary" id="btnSelfTest" style="padding: 7px 12px; font-size: 0.8rem;" data-i18n="btn_selftest">
-        Run Crypto Self-Test
-      </button>
+      <div class="spec-row">
+        <span data-i18n="footer_spec">Format: EDMC v1 TLV • Argon2id v1.3 → XChaCha20-Poly1305 → AES-256-GCM</span>
+        <button type="button" class="btn btn-secondary" id="btnSelfTest" style="padding: 8px 13px; font-size: 0.82rem;" data-i18n="btn_selftest">
+          Run Crypto Self-Test
+        </button>
+      </div>
+      <div class="footer-links">
+        <a id="footHome" href="./index.html" data-i18n="nav_home">Overview</a>
+        <a id="footPrivacy" href="./privacy.html" data-i18n="foot_privacy">Privacy Policy</a>
+        <a id="footTerms" href="./terms.html" data-i18n="foot_terms">Terms of Service</a>
+        <a href="https://github.com/edmacrypt" rel="noopener noreferrer">GitHub</a>
+      </div>
     </footer>
-    <div class="banner banner-green hidden" id="selfTestBanner"></div>
+    <div class="banner banner-green hidden" id="selfTestBanner" role="status"></div>
   </main>
 
 <script>
 (() => {
   'use strict';
 
+  function pluralRu(n, one, few, many) {
+    const abs = Math.abs(n) % 100;
+    const mod10 = abs % 10;
+    if (abs > 10 && abs < 20) return many;
+    if (mod10 > 1 && mod10 < 5) return few;
+    if (mod10 === 1) return one;
+    return many;
+  }
+
   const I18N = {
     en: {
       nav_home: 'Overview',
+      nav_decrypt: 'Decrypt',
+      nav_privacy: 'Privacy',
+      nav_terms: 'Terms',
+      foot_privacy: 'Privacy Policy',
+      foot_terms: 'Terms of Service',
       pill_text: '100% Offline • Zero Network Access • Browser Local',
       hero_title: 'Decrypt .edmc v1 Container',
       hero_sub: 'Standalone client-side decryptor for EdmaCrypt TLV containers. All Argon2id and cascade decryption runs strictly in your browser memory.',
       step1_label: 'Step 1 • Container',
       step1_title: 'Select .edmc File',
       drop_main: 'Choose or drop an .edmc container',
-      drop_sub: 'Supports 156-byte TLV headers and streaming 64 KB chunks',
+      drop_sub: 'Supports 156-byte TLV headers and streaming 64 KB chunks',
       step2_label: 'Step 2 • Credentials',
       step2_title: 'Master Password',
       pw_placeholder: 'Enter master password',
@@ -556,11 +699,15 @@
       step3_label: 'Step 3 • Second Factor',
       step3_title: 'Keyfile (512-bit)',
       kf_hint_auto: 'Required only if the container header specifies a Keyfile.',
-      kf_hint_req: 'This container requires the matching Keyfile.',
-      kf_hint_opt: 'This container was encrypted without a Keyfile.',
+      kf_hint_req: 'This container requires the matching Keyfile to decrypt.',
+      kf_hint_opt: 'This container was encrypted with a password only — no Keyfile needed.',
+      kf_badge_req: 'Required',
+      kf_badge_opt: 'Not required',
+      kf_badge_ok: 'Attached',
       btn_pick_kf: 'Select Keyfile',
+      btn_change_kf: 'Change Keyfile',
       btn_clear_kf: 'Remove',
-      step4_label: 'Step 4 • Restore Original File',
+      step4_label: 'Step 4 • Restore File',
       btn_decrypt: 'Decrypt & Save Original File',
       btn_reset: 'Clear Memory & Reset',
       footer_spec: 'Format: EDMC v1 TLV • Argon2id v1.3 → XChaCha20-Poly1305 → AES-256-GCM',
@@ -568,30 +715,35 @@
       stage_kdf: 'Deriving key with Argon2id…',
       stage_stream: 'Decrypting & verifying chunks…',
       hdr_invalid: 'Invalid file: not a supported EdmaCrypt (.edmc v1) container.',
-      kf_too_large: 'Warning: Keyfile exceeds the 16 MB limit.',
-      kf_empty: 'Warning: Selected Keyfile is empty (0 bytes).',
+      kf_too_large: 'Warning: Keyfile exceeds the 16 MB limit.',
+      kf_empty: 'Warning: Selected Keyfile is empty (0 B).',
       err_wrong_auth: 'Decryption failed: wrong password, wrong Keyfile, or corrupted container.',
       selftest_running: 'Running RFC 9106 Argon2id, RFC 8439, XChaCha20-Poly1305 & .edmc v1 TLV self-tests…',
-      selftest_ok: (sec) => `All 4 cryptographic checks passed in ${sec} s (RFC 9106 Argon2id, RFC 8439, XChaCha20-Poly1305, .edmc v1 Android-compatible TLV).`,
+      selftest_ok: (sec) => `All 4 cryptographic checks passed in ${sec} s (RFC 9106 Argon2id, RFC 8439, XChaCha20-Poly1305, .edmc v1 Android-compatible TLV).`,
       hdr_valid: (info) =>
-        `EdmaCrypt container (.edmc v1) • Header: ${info.headerLength} B (${info.slotCount} ${info.slotCount === 1 ? 'slot' : 'slots'})
+        `EdmaCrypt container (.edmc v1) • Header: ${info.headerLength} B (${info.slotCount} ${info.slotCount === 1 ? 'slot' : 'slots'})
 ` +
-        `Argon2id: ${Math.round(info.memoryKiB / 1024)} MiB, ${info.iterations} iterations
+        `Argon2id: ${Math.round(info.memoryKiB / 1024)} MiB, ${info.iterations} ${info.iterations === 1 ? 'iteration' : 'iterations'}
 ` +
         `Keyfile: ${info.keyfileRequired ? 'Required' : 'Not required'}`,
       dec_ok: (name, sizeStr, sec) =>
-        `Decrypted in ${sec} s. Integrity verified.
+        `Decrypted in ${sec} s. Integrity verified.
 Restored: ${name} (${sizeStr})`
     },
     ru: {
       nav_home: 'Обзор',
+      nav_decrypt: 'Дешифратор',
+      nav_privacy: 'Приватность',
+      nav_terms: 'Условия',
+      foot_privacy: 'Политика конфиденциальности',
+      foot_terms: 'Условия использования',
       pill_text: '100% офлайн • Без доступа в сеть • Локально в браузере',
       hero_title: 'Расшифровка контейнера .edmc v1',
       hero_sub: 'Автономный клиентский дешифратор для TLV-контейнеров EdmaCrypt. Вывод ключа Argon2id и каскадная расшифровка выполняются строго в памяти браузера.',
       step1_label: 'Шаг 1 • Контейнер',
       step1_title: 'Выберите файл .edmc',
       drop_main: 'Выберите или перетащите контейнер .edmc',
-      drop_sub: 'Поддержка 156-байтных TLV-заголовков и потоковых блоков по 64 КБ',
+      drop_sub: 'Поддержка 156-байтных TLV-заголовков и потоковых блоков по 64 КБ',
       step2_label: 'Шаг 2 • Учётные данные',
       step2_title: 'Мастер-пароль',
       pw_placeholder: 'Введите мастер-пароль',
@@ -600,11 +752,15 @@ Restored: ${name} (${sizeStr})`
       step3_label: 'Шаг 3 • Второй фактор',
       step3_title: 'Файл ключа (512 бит)',
       kf_hint_auto: 'Требуется только если в заголовке контейнера указан файл ключа.',
-      kf_hint_req: 'Для этого контейнера обязателен соответствующий файл ключа.',
-      kf_hint_opt: 'Этот контейнер зашифрован без файла ключа.',
+      kf_hint_req: 'Для расшифровки этого контейнера обязателен соответствующий файл ключа.',
+      kf_hint_opt: 'Этот контейнер зашифрован только по паролю — файл ключа не требуется.',
+      kf_badge_req: 'Обязателен',
+      kf_badge_opt: 'Не требуется',
+      kf_badge_ok: 'Подключён',
       btn_pick_kf: 'Выбрать файл ключа',
+      btn_change_kf: 'Заменить файл ключа',
       btn_clear_kf: 'Удалить',
-      step4_label: 'Шаг 4 • Восстановление исходного файла',
+      step4_label: 'Шаг 4 • Восстановление',
       btn_decrypt: 'Расшифровать и сохранить исходный файл',
       btn_reset: 'Очистить память и сбросить',
       footer_spec: 'Формат: EDMC v1 TLV • Argon2id v1.3 → XChaCha20-Poly1305 → AES-256-GCM',
@@ -612,24 +768,46 @@ Restored: ${name} (${sizeStr})`
       stage_kdf: 'Вывод ключа через Argon2id…',
       stage_stream: 'Расшифровка и проверка блоков…',
       hdr_invalid: 'Некорректный файл: не является поддерживаемым контейнером EdmaCrypt (.edmc v1).',
-      kf_too_large: 'Предупреждение: Размер файла ключа превышает 16 МБ.',
-      kf_empty: 'Предупреждение: Выбранный файл ключа пуст (0 Б).',
+      kf_too_large: 'Предупреждение: Размер файла ключа превышает 16 МБ.',
+      kf_empty: 'Предупреждение: Выбранный файл ключа пуст (0 Б).',
       err_wrong_auth: 'Ошибка расшифровки: неверный пароль, неверный файл ключа или повреждённый контейнер.',
       selftest_running: 'Выполняется проверка RFC 9106 Argon2id, RFC 8439, XChaCha20-Poly1305 и .edmc v1 TLV…',
-      selftest_ok: (sec) => `Все 4 криптографические проверки пройдены за ${sec} сек. (RFC 9106 Argon2id, RFC 8439, XChaCha20-Poly1305, .edmc v1 TLV).`,
+      selftest_ok: (sec) => `Все 4 криптографические проверки пройдены за ${sec} сек. (RFC 9106 Argon2id, RFC 8439, XChaCha20-Poly1305, .edmc v1 TLV).`,
       hdr_valid: (info) =>
-        `Контейнер EdmaCrypt (.edmc v1) • Заголовок: ${info.headerLength} Б (${info.slotCount} ${info.slotCount === 1 ? 'слот' : 'слота'})
+        `Контейнер EdmaCrypt (.edmc v1) • Заголовок: ${info.headerLength} Б (${info.slotCount} ${pluralRu(info.slotCount, 'слот', 'слота', 'слотов')})
 ` +
-        `Argon2id: ${Math.round(info.memoryKiB / 1024)} МБ, ${info.iterations} итерац.
+        `Argon2id: ${Math.round(info.memoryKiB / 1024)} МБ, ${info.iterations} ${pluralRu(info.iterations, 'итерация', 'итерации', 'итераций')}
 ` +
         `Файл ключа: ${info.keyfileRequired ? 'Обязателен' : 'Не требуется'}`,
       dec_ok: (name, sizeStr, sec) =>
-        `Расшифровано за ${sec} сек. Целостность подтверждена.
+        `Расшифровано за ${sec} сек. Целостность подтверждена.
 Восстановлен: ${name} (${sizeStr})`
     }
   };
 
-  let lang = (navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'en';
+  function detectInitialLang() {
+    try {
+      const q = new URLSearchParams(window.location.search).get('lang');
+      if (q === 'ru' || q === 'en') return q;
+    } catch (_) {}
+    try {
+      const saved = localStorage.getItem('edmacrypt_lang');
+      if (saved === 'ru' || saved === 'en') return saved;
+    } catch (_) {}
+    return (navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'en';
+  }
+
+  let lang = detectInitialLang();
+
+  function persistLang(newLang) {
+    lang = newLang;
+    try { localStorage.setItem('edmacrypt_lang', newLang); } catch (_) {}
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set('lang', newLang);
+      window.history.replaceState(null, '', url.toString());
+    } catch (_) {}
+  }
 
   function formatBytes(bytes) {
     const units = lang === 'ru' ? ['Б', 'КБ', 'МБ', 'ГБ'] : ['B', 'KB', 'MB', 'GB'];
@@ -1510,22 +1688,89 @@ Restored: ${name} (${sizeStr})`
 
   const $ = (id) => document.getElementById(id);
 
+  function smoothReveal(el) {
+    if (!el || el.classList.contains('hidden')) return;
+    requestAnimationFrame(() => {
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  }
+
+  function updateNavLinksLang() {
+    const q = `?lang=${lang}`;
+    $('brandLink').setAttribute('href', `./index.html${q}`);
+    $('navHome').setAttribute('href', `./index.html${q}`);
+    $('navDecrypt').setAttribute('href', `./decrypt.html${q}`);
+    $('navPrivacy').setAttribute('href', `./privacy.html${q}`);
+    $('navTerms').setAttribute('href', `./terms.html${q}`);
+    $('footHome').setAttribute('href', `./index.html${q}`);
+    $('footPrivacy').setAttribute('href', `./privacy.html${q}`);
+    $('footTerms').setAttribute('href', `./terms.html${q}`);
+  }
+
+  function updateKeyfileCardUi() {
+    const t = I18N[lang];
+    const card = $('keyfileCard');
+    const badge = $('keyfileStatusBadge');
+    const pickBtn = $('btnPickKeyfile');
+    const clearBtn = $('btnClearKeyfile');
+    const hint = $('keyfileHint');
+
+    if (parsedHeader && !parsedHeader.keyfileRequired) {
+      card.classList.add('card-muted');
+      pickBtn.disabled = true;
+      pickBtn.textContent = t.btn_pick_kf;
+      clearBtn.classList.add('hidden');
+      hint.textContent = t.kf_hint_opt;
+      badge.textContent = t.kf_badge_opt;
+      badge.className = 'status-badge status-badge-opt';
+      return;
+    }
+
+    card.classList.remove('card-muted');
+    pickBtn.disabled = isBusy;
+    pickBtn.textContent = keyfileBytes ? t.btn_change_kf : t.btn_pick_kf;
+
+    if (keyfileBytes) {
+      clearBtn.classList.remove('hidden');
+      clearBtn.disabled = isBusy;
+      badge.textContent = t.kf_badge_ok;
+      badge.className = 'status-badge status-badge-ok';
+      hint.textContent = parsedHeader ? t.kf_hint_req : t.kf_hint_auto;
+    } else if (parsedHeader && parsedHeader.keyfileRequired) {
+      clearBtn.classList.add('hidden');
+      badge.textContent = t.kf_badge_req;
+      badge.className = 'status-badge status-badge-req';
+      hint.textContent = t.kf_hint_req;
+    } else {
+      clearBtn.classList.add('hidden');
+      badge.className = 'status-badge status-badge-opt hidden';
+      hint.textContent = t.kf_hint_auto;
+    }
+  }
+
   function applyTranslations() {
     const t = I18N[lang];
     document.documentElement.lang = lang;
     $('btnLangEn').classList.toggle('active', lang === 'en');
     $('btnLangRu').classList.toggle('active', lang === 'ru');
+    $('btnLangEn').setAttribute('aria-pressed', String(lang === 'en'));
+    $('btnLangRu').setAttribute('aria-pressed', String(lang === 'ru'));
+
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       const key = el.getAttribute('data-i18n');
       if (typeof t[key] === 'string') el.textContent = t[key];
     });
+
+    $('dropZone').setAttribute('aria-label', t.drop_main);
     $('passwordInput').placeholder = t.pw_placeholder;
+    $('passwordInput').setAttribute('aria-label', t.step2_title);
     $('btnTogglePw').textContent = $('passwordInput').type === 'password' ? t.btn_show : t.btn_hide;
+
     if (parsedHeader) {
       $('headerValidBanner').textContent = t.hdr_valid(parsedHeader);
-      $('keyfileHint').textContent = parsedHeader.keyfileRequired ? t.kf_hint_req : t.kf_hint_opt;
-    } else {
-      $('keyfileHint').textContent = t.kf_hint_auto;
+    }
+    if (!$('headerInvalidBanner').classList.contains('hidden')) {
+      $('headerInvalidBanner').textContent = t.hdr_invalid;
     }
     if (selectedContainerFile) {
       $('containerSize').textContent = formatBytes(selectedContainerFile.size);
@@ -1533,6 +1778,9 @@ Restored: ${name} (${sizeStr})`
     if (keyfileBytes) {
       $('keyfileSize').textContent = formatBytes(keyfileBytes.length);
     }
+
+    updateNavLinksLang();
+    updateKeyfileCardUi();
     updateDecryptButtonState();
   }
 
@@ -1542,6 +1790,17 @@ Restored: ${name} (${sizeStr})`
     $('btnDecrypt').disabled = isBusy || !selectedContainerFile || !parsedHeader || !hasPw || !kfOk;
   }
 
+  function clearAttachedKeyfile() {
+    if (keyfileBytes) {
+      keyfileBytes.fill(0);
+      keyfileBytes = null;
+    }
+    $('keyfileInput').value = '';
+    $('keyfileChip').classList.add('hidden');
+    $('btnClearKeyfile').classList.add('hidden');
+    $('keyfileWarnBanner').classList.add('hidden');
+  }
+
   async function handleContainerSelected(file) {
     if (!file) return;
     selectedContainerFile = file;
@@ -1549,6 +1808,7 @@ Restored: ${name} (${sizeStr})`
     $('resultOkBanner').classList.add('hidden');
     $('resultErrBanner').classList.add('hidden');
     $('clearRow').classList.add('hidden');
+    $('progressWrap').classList.add('hidden');
 
     $('containerChip').classList.remove('hidden');
     $('containerName').textContent = file.name;
@@ -1563,11 +1823,14 @@ Restored: ${name} (${sizeStr})`
       $('headerInvalidBanner').textContent = I18N[lang].hdr_invalid;
     } else {
       parsedHeader = info;
+      if (!info.keyfileRequired) {
+        clearAttachedKeyfile();
+      }
       $('headerInvalidBanner').classList.add('hidden');
       $('headerValidBanner').classList.remove('hidden');
       $('headerValidBanner').textContent = I18N[lang].hdr_valid(info);
-      $('keyfileHint').textContent = info.keyfileRequired ? I18N[lang].kf_hint_req : I18N[lang].kf_hint_opt;
     }
+    updateKeyfileCardUi();
     updateDecryptButtonState();
   }
 
@@ -1589,7 +1852,7 @@ Restored: ${name} (${sizeStr})`
     $('keyfileChip').classList.remove('hidden');
     $('keyfileName').textContent = file.name;
     $('keyfileSize').textContent = formatBytes(file.size);
-    $('btnClearKeyfile').classList.remove('hidden');
+    updateKeyfileCardUi();
     updateDecryptButtonState();
   }
 
@@ -1604,6 +1867,7 @@ Restored: ${name} (${sizeStr})`
   async function runDecryption() {
     if (!selectedContainerFile || !parsedHeader || isBusy) return;
     isBusy = true;
+    updateKeyfileCardUi();
     updateDecryptButtonState();
     $('resultOkBanner').classList.add('hidden');
     $('resultErrBanner').classList.add('hidden');
@@ -1759,13 +2023,16 @@ Restored: ${name} (${sizeStr})`
       $('resultOkBanner').textContent = t.dec_ok(originalFilename, formatBytes(originalFileSize), elapsed);
       $('resultOkBanner').classList.remove('hidden');
       $('clearRow').classList.remove('hidden');
+      smoothReveal($('resultOkBanner'));
     } catch (err) {
       $('progressWrap').classList.add('hidden');
       $('resultErrBanner').textContent = t.err_wrong_auth;
       $('resultErrBanner').classList.remove('hidden');
+      smoothReveal($('resultErrBanner'));
     } finally {
       zeroBytes(ikm, kek, masterFileKey, xcKey, aesKeyRaw, nonceBaseXc, nonceBaseAes);
       isBusy = false;
+      updateKeyfileCardUi();
       updateDecryptButtonState();
     }
   }
@@ -1776,6 +2043,7 @@ Restored: ${name} (${sizeStr})`
     banner.className = 'banner banner-green';
     banner.textContent = t.selftest_running;
     banner.classList.remove('hidden');
+    smoothReveal(banner);
     await new Promise((r) => setTimeout(r, 20));
 
     const hexToBytes = (h) => new Uint8Array(h.match(/.{2}/g).map((x) => parseInt(x, 16)));
@@ -1831,16 +2099,24 @@ Restored: ${name} (${sizeStr})`
 
       const sec = ((performance.now() - t0) / 1000).toFixed(2);
       banner.textContent = t.selftest_ok(sec);
+      smoothReveal(banner);
     } catch (e) {
       banner.className = 'banner banner-red';
       banner.textContent = `Self-test error: ${e.message}`;
+      smoothReveal(banner);
     }
   }
 
-  $('btnLangEn').addEventListener('click', () => { lang = 'en'; applyTranslations(); });
-  $('btnLangRu').addEventListener('click', () => { lang = 'ru'; applyTranslations(); });
+  $('btnLangEn').addEventListener('click', () => { persistLang('en'); applyTranslations(); });
+  $('btnLangRu').addEventListener('click', () => { persistLang('ru'); applyTranslations(); });
 
   $('dropZone').addEventListener('click', () => $('containerInput').click());
+  $('dropZone').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      $('containerInput').click();
+    }
+  });
   $('dropZone').addEventListener('dragover', (e) => { e.preventDefault(); $('dropZone').classList.add('dragover'); });
   $('dropZone').addEventListener('dragleave', () => $('dropZone').classList.remove('dragover'));
   $('dropZone').addEventListener('drop', (e) => {
@@ -1851,6 +2127,12 @@ Restored: ${name} (${sizeStr})`
   $('containerInput').addEventListener('change', (e) => handleContainerSelected(e.target.files[0]));
 
   $('passwordInput').addEventListener('input', updateDecryptButtonState);
+  $('passwordInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !$('btnDecrypt').disabled) {
+      e.preventDefault();
+      runDecryption();
+    }
+  });
   $('btnTogglePw').addEventListener('click', () => {
     const inp = $('passwordInput');
     inp.type = inp.type === 'password' ? 'text' : 'password';
@@ -1860,11 +2142,8 @@ Restored: ${name} (${sizeStr})`
   $('btnPickKeyfile').addEventListener('click', () => $('keyfileInput').click());
   $('keyfileInput').addEventListener('change', (e) => handleKeyfileSelected(e.target.files[0]));
   $('btnClearKeyfile').addEventListener('click', () => {
-    if (keyfileBytes) { keyfileBytes.fill(0); keyfileBytes = null; }
-    $('keyfileInput').value = '';
-    $('keyfileChip').classList.add('hidden');
-    $('btnClearKeyfile').classList.add('hidden');
-    $('keyfileWarnBanner').classList.add('hidden');
+    clearAttachedKeyfile();
+    updateKeyfileCardUi();
     updateDecryptButtonState();
   });
 
@@ -1874,16 +2153,12 @@ Restored: ${name} (${sizeStr})`
   $('btnResetAll').addEventListener('click', () => {
     selectedContainerFile = null;
     parsedHeader = null;
-    if (keyfileBytes) { keyfileBytes.fill(0); keyfileBytes = null; }
+    clearAttachedKeyfile();
     $('containerInput').value = '';
-    $('keyfileInput').value = '';
     $('passwordInput').value = '';
     $('containerChip').classList.add('hidden');
     $('headerValidBanner').classList.add('hidden');
     $('headerInvalidBanner').classList.add('hidden');
-    $('keyfileChip').classList.add('hidden');
-    $('btnClearKeyfile').classList.add('hidden');
-    $('keyfileWarnBanner').classList.add('hidden');
     $('progressWrap').classList.add('hidden');
     $('resultOkBanner').classList.add('hidden');
     $('resultErrBanner').classList.add('hidden');
