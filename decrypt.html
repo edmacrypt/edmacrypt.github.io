@@ -108,6 +108,7 @@
     background: var(--blue-soft);
     padding: 3px 9px;
     border-radius: 999px;
+    white-space: nowrap;
   }
 
   .nav-right {
@@ -179,6 +180,7 @@
     border-radius: 50%;
     background: var(--green);
     display: inline-block;
+    flex-shrink: 0;
   }
 
   h1 {
@@ -569,14 +571,17 @@
       kf_too_large: 'Warning: Keyfile exceeds the 16 MB limit.',
       kf_empty: 'Warning: Selected Keyfile is empty (0 bytes).',
       err_wrong_auth: 'Decryption failed: wrong password, wrong Keyfile, or corrupted container.',
-      selftest_running: 'Running RFC 9106 Argon2id & RFC 8439 ChaCha20-Poly1305 self-tests…',
-      selftest_ok: (ms) => `All cryptographic self-tests passed in ${ms} s (RFC 9106 Argon2id, RFC 8439, XChaCha20-Poly1305, .edmc v1 TLV).`,
+      selftest_running: 'Running RFC 9106 Argon2id, RFC 8439, XChaCha20-Poly1305 & .edmc v1 TLV self-tests…',
+      selftest_ok: (sec) => `All 4 cryptographic checks passed in ${sec} s (RFC 9106 Argon2id, RFC 8439, XChaCha20-Poly1305, .edmc v1 Android-compatible TLV).`,
       hdr_valid: (info) =>
-        `EdmaCrypt container (.edmc v1) • Header: ${info.headerLength} B (${info.slotCount} ${info.slotCount === 1 ? 'slot' : 'slots'})\n` +
-        `Argon2id: ${Math.round(info.memoryKiB / 1024)} MiB, ${info.iterations} iterations\n` +
+        `EdmaCrypt container (.edmc v1) • Header: ${info.headerLength} B (${info.slotCount} ${info.slotCount === 1 ? 'slot' : 'slots'})
+` +
+        `Argon2id: ${Math.round(info.memoryKiB / 1024)} MiB, ${info.iterations} iterations
+` +
         `Keyfile: ${info.keyfileRequired ? 'Required' : 'Not required'}`,
       dec_ok: (name, sizeStr, sec) =>
-        `Decrypted in ${sec} s. Integrity verified.\nRestored: ${name} (${sizeStr})`
+        `Decrypted in ${sec} s. Integrity verified.
+Restored: ${name} (${sizeStr})`
     },
     ru: {
       nav_home: 'Обзор',
@@ -610,14 +615,17 @@
       kf_too_large: 'Предупреждение: Размер файла ключа превышает 16 МБ.',
       kf_empty: 'Предупреждение: Выбранный файл ключа пуст (0 Б).',
       err_wrong_auth: 'Ошибка расшифровки: неверный пароль, неверный файл ключа или повреждённый контейнер.',
-      selftest_running: 'Выполняется проверка RFC 9106 Argon2id и RFC 8439 ChaCha20-Poly1305…',
-      selftest_ok: (ms) => `Все криптографические проверки пройдены за ${ms} сек. (RFC 9106 Argon2id, RFC 8439, XChaCha20-Poly1305, .edmc v1 TLV).`,
+      selftest_running: 'Выполняется проверка RFC 9106 Argon2id, RFC 8439, XChaCha20-Poly1305 и .edmc v1 TLV…',
+      selftest_ok: (sec) => `Все 4 криптографические проверки пройдены за ${sec} сек. (RFC 9106 Argon2id, RFC 8439, XChaCha20-Poly1305, .edmc v1 TLV).`,
       hdr_valid: (info) =>
-        `Контейнер EdmaCrypt (.edmc v1) • Заголовок: ${info.headerLength} Б (${info.slotCount} ${info.slotCount === 1 ? 'слот' : 'слота'})\n` +
-        `Argon2id: ${Math.round(info.memoryKiB / 1024)} МБ, ${info.iterations} итерац.\n` +
+        `Контейнер EdmaCrypt (.edmc v1) • Заголовок: ${info.headerLength} Б (${info.slotCount} ${info.slotCount === 1 ? 'слот' : 'слота'})
+` +
+        `Argon2id: ${Math.round(info.memoryKiB / 1024)} МБ, ${info.iterations} итерац.
+` +
         `Файл ключа: ${info.keyfileRequired ? 'Обязателен' : 'Не требуется'}`,
       dec_ok: (name, sizeStr, sec) =>
-        `Расшифровано за ${sec} сек. Целостность подтверждена.\nВосстановлен: ${name} (${sizeStr})`
+        `Расшифровано за ${sec} сек. Целостность подтверждена.
+Восстановлен: ${name} (${sizeStr})`
     }
   };
 
@@ -625,14 +633,14 @@
 
   function formatBytes(bytes) {
     const units = lang === 'ru' ? ['Б', 'КБ', 'МБ', 'ГБ'] : ['B', 'KB', 'MB', 'GB'];
-    if (bytes < 1024) return `${bytes}\u00A0${units[0]}`;
+    if (bytes < 1024) return `${bytes} ${units[0]}`;
     let v = bytes / 1024;
     let idx = 1;
     while (v >= 1024 && idx < units.length - 1) {
       v /= 1024;
       idx++;
     }
-    return `${v.toFixed(2)}\u00A0${units[idx]}`;
+    return `${v.toFixed(2)} ${units[idx]}`;
   }
 
   function zeroBytes(...arrays) {
@@ -1137,7 +1145,7 @@
                 addrIn[0] = r;
                 addrIn[2] = l;
                 addrIn[4] = sl;
-                addrIn[6] = laneBlocks;
+                addrIn[6] = totalBlocks;
                 addrIn[8] = iterations;
                 addrIn[10] = 2;
                 addrIn[12] = addrCounter;
@@ -1157,9 +1165,19 @@
             const sameLane = (refLane === l);
             let W;
             if (r === 0) {
-              W = sl === 0 ? (idx - 1) : (sl * segmentLength + (sameLane ? (idx - 1) : 0));
+              if (sl === 0) {
+                W = idx - 1;
+              } else if (sameLane) {
+                W = sl * segmentLength + idx - 1;
+              } else {
+                W = sl * segmentLength + (idx === 0 ? -1 : 0);
+              }
             } else {
-              W = laneBlocks - segmentLength + (sameLane ? (idx - 1) : 0);
+              if (sameLane) {
+                W = laneBlocks - segmentLength + idx - 1;
+              } else {
+                W = laneBlocks - segmentLength + (idx === 0 ? -1 : 0);
+              }
             }
 
             const j1Big = BigInt(j1);
@@ -1240,12 +1258,19 @@
   const VERSION_1 = 0x01;
   const FLAG_KEYFILE = 0x01;
   const FLAG_PADDING = 0x02;
+  const FLAG_PQC_TRAILER = 0x04;
   const KDF_ARGON2ID = 0x01;
   const CIPHER_CASCADE_V1 = 0x01;
   const HEADER_PREFIX_SIZE = 49;
   const SLOT_HEADER_SIZE = 3;
   const SLOT_TYPE_PASSWORD = 0x01;
   const PASSWORD_SLOT_PAYLOAD_LEN = 104;
+
+  // Exact HKDF info labels matching EdmcCrypto.kt
+  const INFO_XCHACHA = 'EDMACRYPT-V1-XCHACHA20';
+  const INFO_AES = 'EDMACRYPT-V1-AES256GCM';
+  const INFO_NONCE_XC = 'EDMACRYPT-V1-NONCE-XC';
+  const INFO_NONCE_AES = 'EDMACRYPT-V1-NONCE-AES';
 
   function parseEdmcHeader(buf) {
     if (buf.length < HEADER_PREFIX_SIZE + SLOT_HEADER_SIZE) return null;
@@ -1292,6 +1317,7 @@
       flags,
       keyfileRequired: (flags & FLAG_KEYFILE) !== 0,
       paddingEnabled: (flags & FLAG_PADDING) !== 0,
+      hasPqcTrailer: (flags & FLAG_PQC_TRAILER) !== 0,
       memoryKiB,
       iterations,
       parallelism,
@@ -1306,6 +1332,8 @@
   }
 
   async function computeImmutablePrefixHash(prefix) {
+    // Matches EdmcCrypto.computeImmutablePrefixHash:
+    // Magic(4) || Version(1) || (Flags & FLAG_PADDING)(1) || CipherSuite(1) || ChunkExp(1) || KdfSalt(32)
     const immutable = new Uint8Array(40);
     immutable.set(prefix.subarray(0, 5), 0);
     immutable[5] = prefix[5] & FLAG_PADDING;
@@ -1316,15 +1344,17 @@
   }
 
   async function buildPasswordIkm(passwordStr, keyfileBytes) {
+    // Matches EdmcCrypto.buildPasswordKeyfileIkm:
+    // SHA-512(uint32BE(pwUtf8.length) || pwUtf8 || [SHA-512(keyfileBytes) if present])
     const pwBytes = new TextEncoder().encode(passwordStr);
     const lenBytes = u32be(pwBytes.length);
     let combined;
     if (keyfileBytes && keyfileBytes.length > 0) {
       const kfHash = await sha512(keyfileBytes);
-      combined = concatBytes(lenBytes, pwBytes, new Uint8Array([0x01]), kfHash);
+      combined = concatBytes(lenBytes, pwBytes, kfHash);
       kfHash.fill(0);
     } else {
-      combined = concatBytes(lenBytes, pwBytes, new Uint8Array([0x00]));
+      combined = concatBytes(lenBytes, pwBytes);
     }
     pwBytes.fill(0);
     const ikm = await sha512(combined);
@@ -1344,6 +1374,133 @@
     out.set(base4, 0);
     out.set(u64be(chunkIndex), 4);
     return out;
+  }
+
+  async function decryptEdmcBuffer(containerBytes, headerInfo, passwordStr, kfBytes, onProgress = null) {
+    const pwSlot = headerInfo.slots.find((s) => s.type === SLOT_TYPE_PASSWORD && s.payload.length === PASSWORD_SLOT_PAYLOAD_LEN);
+    if (!pwSlot) throw new Error('No password slot found');
+
+    let ikm = null, kek = null, masterFileKey = null;
+    let xcKey = null, aesKeyRaw = null, nonceBaseXc = null, nonceBaseAes = null;
+
+    try {
+      ikm = await buildPasswordIkm(passwordStr, headerInfo.keyfileRequired ? kfBytes : null);
+      kek = await deriveArgon2id(
+        ikm,
+        headerInfo.salt,
+        headerInfo.memoryKiB,
+        headerInfo.iterations,
+        headerInfo.parallelism,
+        32,
+        onProgress ? (r) => onProgress('kdf', 5 + r * 30) : null
+      );
+
+      const wrapAad = new Uint8Array(HEADER_PREFIX_SIZE + SLOT_HEADER_SIZE);
+      wrapAad.set(headerInfo.headerPrefix, 0);
+      wrapAad[HEADER_PREFIX_SIZE] = SLOT_TYPE_PASSWORD;
+      new DataView(wrapAad.buffer).setUint16(HEADER_PREFIX_SIZE + 1, PASSWORD_SLOT_PAYLOAD_LEN, false);
+
+      const wrapNonce = pwSlot.payload.subarray(0, 24);
+      const wrappedMfk = pwSlot.payload.subarray(24, PASSWORD_SLOT_PAYLOAD_LEN);
+      masterFileKey = xChaCha20Poly1305Decrypt(kek, wrapNonce, wrappedMfk, wrapAad);
+      if (masterFileKey.length !== 64) throw new Error('Invalid master key size');
+
+      xcKey = await hkdfSha512(masterFileKey, headerInfo.salt, INFO_XCHACHA, 32);
+      aesKeyRaw = await hkdfSha512(masterFileKey, headerInfo.salt, INFO_AES, 32);
+      nonceBaseXc = await hkdfSha512(masterFileKey, headerInfo.salt, INFO_NONCE_XC, 16);
+      nonceBaseAes = await hkdfSha512(masterFileKey, headerInfo.salt, INFO_NONCE_AES, 4);
+
+      const aesCryptoKey = await importAesGcmKey(aesKeyRaw);
+      const immutablePrefixHash = await computeImmutablePrefixHash(headerInfo.headerPrefix);
+
+      let offset = headerInfo.headerLength;
+      const totalSize = containerBytes.length;
+      let chunkIndex = 0;
+      let originalFilename = 'decrypted_file';
+      let originalFileSize = 0;
+      let paddingRemaining = 0;
+      let payloadWritten = 0;
+      let sawFinalChunk = false;
+      const outParts = [];
+
+      while (offset < totalSize) {
+        if (sawFinalChunk) {
+          if (headerInfo.hasPqcTrailer) break;
+          throw new Error('Unexpected trailing bytes after final chunk');
+        }
+        if (offset + 4 > totalSize) throw new Error('Truncated chunk length prefix');
+
+        const encLen = new DataView(containerBytes.buffer, containerBytes.byteOffset + offset, 4).getUint32(0, false);
+        offset += 4;
+        if (encLen < 32 || encLen > headerInfo.chunkSize + 1024 || offset + encLen > totalSize) {
+          throw new Error(`Corrupted chunk at index ${chunkIndex}`);
+        }
+
+        const encChunk = containerBytes.subarray(offset, offset + encLen);
+        offset += encLen;
+
+        const aesIv = buildNonce12(nonceBaseAes, chunkIndex);
+        const xcNonce = buildNonce24(nonceBaseXc, chunkIndex);
+
+        let plainChunk = null;
+        for (const isFinal of [false, true]) {
+          const chunkAad = concatBytes(immutablePrefixHash, u64be(chunkIndex), new Uint8Array([isFinal ? 0x01 : 0x00]));
+          try {
+            const inner = await aes256GcmDecrypt(aesCryptoKey, aesIv, encChunk, chunkAad);
+            try {
+              plainChunk = xChaCha20Poly1305Decrypt(xcKey, xcNonce, inner, chunkAad);
+              if (isFinal) sawFinalChunk = true;
+              break;
+            } finally {
+              inner.fill(0);
+            }
+          } catch (_) {}
+        }
+        if (!plainChunk) throw new Error(`Chunk ${chunkIndex} failed AEAD authentication`);
+
+        let dataStart = 0;
+        if (chunkIndex === 0) {
+          if (plainChunk.length < 14) throw new Error('Corrupted chunk 0 metadata');
+          const mdv = new DataView(plainChunk.buffer, plainChunk.byteOffset, plainChunk.byteLength);
+          const nameLen = mdv.getUint16(0, false);
+          if (nameLen === 0 || 2 + nameLen + 12 > plainChunk.length) throw new Error('Truncated metadata');
+          originalFilename = new TextDecoder().decode(plainChunk.subarray(2, 2 + nameLen)) || 'decrypted_file';
+          const hi = mdv.getUint32(2 + nameLen, false);
+          const lo = mdv.getUint32(2 + nameLen + 4, false);
+          originalFileSize = hi * 0x100000000 + lo;
+          paddingRemaining = mdv.getUint32(2 + nameLen + 8, false);
+          dataStart = 2 + nameLen + 12;
+        }
+
+        const avail = plainChunk.length - dataStart;
+        if (avail > 0) {
+          const remaining = originalFileSize - payloadWritten;
+          const toTake = Math.min(avail, remaining);
+          if (toTake > 0) {
+            outParts.push(plainChunk.slice(dataStart, dataStart + toTake));
+            payloadWritten += toTake;
+          }
+          const leftoverPad = avail - toTake;
+          if (leftoverPad > 0) {
+            if (leftoverPad > paddingRemaining) throw new Error('Unexpected trailing bytes past padding');
+            paddingRemaining -= leftoverPad;
+          }
+        }
+        plainChunk.fill(0);
+        if (onProgress) {
+          const ratio = totalSize > headerInfo.headerLength ? (offset - headerInfo.headerLength) / (totalSize - headerInfo.headerLength) : 1;
+          onProgress('stream', 35 + ratio * 65);
+        }
+        chunkIndex++;
+      }
+
+      if (!sawFinalChunk || payloadWritten !== originalFileSize || paddingRemaining !== 0) {
+        throw new Error('Container truncated before final authenticated chunk');
+      }
+      return { originalFilename, originalFileSize, outParts };
+    } finally {
+      zeroBytes(ikm, kek, masterFileKey, xcKey, aesKeyRaw, nonceBaseXc, nonceBaseAes);
+    }
   }
 
   let selectedContainerFile = null;
@@ -1488,10 +1645,10 @@
       masterFileKey = xChaCha20Poly1305Decrypt(kek, wrapNonce, wrappedMfk, wrapAad);
       if (masterFileKey.length !== 64) throw new Error('Invalid master key size');
 
-      xcKey = await hkdfSha512(masterFileKey, parsedHeader.salt, 'edmc-v1-xchacha20-key', 32);
-      aesKeyRaw = await hkdfSha512(masterFileKey, parsedHeader.salt, 'edmc-v1-aes256-key', 32);
-      nonceBaseXc = await hkdfSha512(masterFileKey, parsedHeader.salt, 'edmc-v1-xchacha20-nonce-base', 16);
-      nonceBaseAes = await hkdfSha512(masterFileKey, parsedHeader.salt, 'edmc-v1-aes256-nonce-base', 4);
+      xcKey = await hkdfSha512(masterFileKey, parsedHeader.salt, INFO_XCHACHA, 32);
+      aesKeyRaw = await hkdfSha512(masterFileKey, parsedHeader.salt, INFO_AES, 32);
+      nonceBaseXc = await hkdfSha512(masterFileKey, parsedHeader.salt, INFO_NONCE_XC, 16);
+      nonceBaseAes = await hkdfSha512(masterFileKey, parsedHeader.salt, INFO_NONCE_AES, 4);
 
       const aesCryptoKey = await importAesGcmKey(aesKeyRaw);
       const immutablePrefixHash = await computeImmutablePrefixHash(parsedHeader.headerPrefix);
@@ -1501,19 +1658,23 @@
       let chunkIndex = 0;
       let originalFilename = 'decrypted_file';
       let originalFileSize = 0;
+      let paddingRemaining = 0;
       let payloadWritten = 0;
       let sawFinalChunk = false;
       const outParts = [];
 
       while (offset < fileSize) {
-        if (sawFinalChunk) throw new Error('Unexpected trailing bytes after final chunk');
+        if (sawFinalChunk) {
+          if (parsedHeader.hasPqcTrailer) break;
+          throw new Error('Unexpected trailing bytes after final chunk');
+        }
         if (offset + 4 > fileSize) throw new Error('Truncated chunk length prefix');
 
         const lenBytes = new Uint8Array(await selectedContainerFile.slice(offset, offset + 4).arrayBuffer());
         const encLen = new DataView(lenBytes.buffer).getUint32(0, false);
         offset += 4;
 
-        if (encLen <= 32 || encLen > parsedHeader.chunkSize + 1024 || offset + encLen > fileSize) {
+        if (encLen < 32 || encLen > parsedHeader.chunkSize + 1024 || offset + encLen > fileSize) {
           throw new Error(`Corrupted chunk at index ${chunkIndex}`);
         }
 
@@ -1539,8 +1700,7 @@
             } finally {
               inner.fill(0);
             }
-          } catch (_) {
-          }
+          } catch (_) {}
         }
         if (!plainChunk) throw new Error(`Chunk ${chunkIndex} failed AEAD authentication`);
 
@@ -1549,20 +1709,28 @@
           if (plainChunk.length < 14) throw new Error('Corrupted chunk 0 metadata');
           const mdv = new DataView(plainChunk.buffer, plainChunk.byteOffset, plainChunk.byteLength);
           const nameLen = mdv.getUint16(0, false);
-          if (2 + nameLen + 8 + 4 > plainChunk.length) throw new Error('Truncated metadata');
+          if (nameLen === 0 || 2 + nameLen + 12 > plainChunk.length) throw new Error('Truncated metadata');
           originalFilename = new TextDecoder().decode(plainChunk.subarray(2, 2 + nameLen)) || 'decrypted_file';
           const hi = mdv.getUint32(2 + nameLen, false);
           const lo = mdv.getUint32(2 + nameLen + 4, false);
           originalFileSize = hi * 0x100000000 + lo;
-          dataStart = 2 + nameLen + 8 + 4;
+          paddingRemaining = mdv.getUint32(2 + nameLen + 8, false);
+          dataStart = 2 + nameLen + 12;
         }
 
         const avail = plainChunk.length - dataStart;
-        const remaining = originalFileSize - payloadWritten;
-        if (avail > 0 && remaining > 0) {
+        if (avail > 0) {
+          const remaining = originalFileSize - payloadWritten;
           const toTake = Math.min(avail, remaining);
-          outParts.push(plainChunk.slice(dataStart, dataStart + toTake));
-          payloadWritten += toTake;
+          if (toTake > 0) {
+            outParts.push(plainChunk.slice(dataStart, dataStart + toTake));
+            payloadWritten += toTake;
+          }
+          const leftoverPad = avail - toTake;
+          if (leftoverPad > 0) {
+            if (leftoverPad > paddingRemaining) throw new Error('Unexpected trailing data past padding');
+            paddingRemaining -= leftoverPad;
+          }
         }
         plainChunk.fill(0);
 
@@ -1573,7 +1741,7 @@
         chunkIndex++;
       }
 
-      if (!sawFinalChunk || payloadWritten !== originalFileSize) {
+      if (!sawFinalChunk || payloadWritten !== originalFileSize || paddingRemaining !== 0) {
         throw new Error('Container truncated before final authenticated chunk');
       }
 
@@ -1610,30 +1778,56 @@
     banner.classList.remove('hidden');
     await new Promise((r) => setTimeout(r, 20));
 
+    const hexToBytes = (h) => new Uint8Array(h.match(/.{2}/g).map((x) => parseInt(x, 16)));
     const t0 = performance.now();
     try {
+      // 1. Official RFC 9106 Section 5.3 Argon2id test vector (p=4, T=32, m=32, t=3)
       const pw = new Uint8Array(32).fill(0x01);
       const salt = new Uint8Array(16).fill(0x02);
       const secret = new Uint8Array(8).fill(0x03);
       const assoc = new Uint8Array(12).fill(0x04);
-      const tag = await deriveArgon2id(pw, salt, 32, 3, 1, 32, null, secret, assoc);
+      const tag = await deriveArgon2id(pw, salt, 32, 3, 4, 32, null, secret, assoc);
       const gotHex = Array.from(tag).map((b) => b.toString(16).padStart(2, '0')).join('');
       const expHex = '0d640df58d78766c08c037a34a8b53c9d01ef0452d75b65eb52520e96b01e659';
       if (gotHex !== expHex) throw new Error(`Argon2id vector mismatch: ${gotHex}`);
 
-      const hexToBytes = (h) => new Uint8Array(h.match(/.{2}/g).map((x) => parseInt(x, 16)));
-      const xKey = hexToBytes('808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f');
+      // 2. Official RFC 8439 Section 2.8.2 ChaCha20-Poly1305 vector
+      const expectedSunscreen = "Ladies and Gentlemen of the class of '99: If I could offer you only one tip for the future, sunscreen would be it.";
+      const rKey = hexToBytes('808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f');
+      const rNonce = hexToBytes('070000004041424344454647');
+      const rAad = hexToBytes('50515253c0c1c2c3c4c5c6c7');
+      const rCt = hexToBytes(
+        'd31a8d34648e60db7b86afbc53ef7ec2a4aded51296e08fea9e2b5a736ee62d6' +
+        '3dbea45e8ca9671282fafb69da92728b1a71de0a9e060b2905d6a5b67ecd3b36' +
+        '92ddbd7f2d778b8c9803aee328091b58fab324e4fad675945585808b4831d7bc' +
+        '3ff4def08e4b7a9de576d26586cec64b61161ae10b594f09e26a7e902ecbd0600691'
+      );
+      const rPt = chaCha20Poly1305Decrypt(rKey, rNonce, rCt, rAad);
+      if (new TextDecoder().decode(rPt) !== expectedSunscreen) throw new Error('RFC 8439 vector mismatch');
+
+      // 3. XChaCha20-Poly1305 draft-irtf-cfrg-xchacha-03 Section A.3.1
       const xNonce = hexToBytes('404142434445464748494a4b4c4d4e4f5051525354555657');
-      const xAad = hexToBytes('50515253c0c1c2c3c4c5c6c7');
       const xCt = hexToBytes(
         'bd6d179d3e83d43b9576579493c0e939572a1700252bfaccbed2902c21396cbb' +
         '731c7f1b0b4aa6440bf3a82f4eda7e39ae64c6708c54c216cb96b72e1213b452' +
         '2f8c9ba40db5d945b11b69b982c1bb9e3f3fac2bc369488f76b2383565d3fff9' +
         '21f9664c97637da9768812f615c68b13b52ec0875924c1c7987947deafd8780acf49'
       );
-      const xPt = xChaCha20Poly1305Decrypt(xKey, xNonce, xCt, xAad);
-      const expectedText = "Ladies and Gentlemen of the class of '99: If I could offer you only one tip for the future, sunscreen would be it.";
-      if (new TextDecoder().decode(xPt) !== expectedText) throw new Error('XChaCha20-Poly1305 vector mismatch');
+      const xPt = xChaCha20Poly1305Decrypt(rKey, xNonce, xCt, rAad);
+      if (new TextDecoder().decode(xPt) !== expectedSunscreen) throw new Error('XChaCha20-Poly1305 vector mismatch');
+
+      // 4. End-to-end Android EdmcCrypto.kt .edmc v1 TLV container vector (156B header + keyfile + cascade)
+      const miniBytes = hexToBytes('45444d430101010000040000010101100102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2001010068808182838485868788898a8b8c8d8e8f909192939495969710752561f0e5965f4d4271dd624aa7a098107bd4b646c0138f3c5e50cf4e883393718a693983942ad4894cbe3277f0759e3d22e9def9fd32e49802cca66d57133e369c72fea9b967eeef1f957b46a586000000588bfba8645c394b0689c1ba55ce05a9d00648da06afafbef0281a08d1d6f762f8df88388dbd9149f919a109f235f63a9975518246bac9a2952cc5b7315b8d9de4584995b87ea4c05c2921a9019ae185dc7efa11901ef2c3f6');
+      const miniKf = hexToBytes('a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedf');
+      const miniHdr = parseEdmcHeader(miniBytes);
+      if (!miniHdr || miniHdr.headerLength !== 156 || !miniHdr.keyfileRequired) {
+        throw new Error('TLV header parser mismatch');
+      }
+      const res = await decryptEdmcBuffer(miniBytes, miniHdr, 'EdmaCrypt-Vector-2026!', miniKf);
+      const recovered = new TextDecoder().decode(concatBytes(...res.outParts));
+      if (res.originalFilename !== 'verify.txt' || recovered !== 'EdmaCrypt .edmc v1 TLV verified!') {
+        throw new Error('Android .edmc v1 container vector mismatch');
+      }
 
       const sec = ((performance.now() - t0) / 1000).toFixed(2);
       banner.textContent = t.selftest_ok(sec);
