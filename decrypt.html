@@ -719,7 +719,7 @@
       kf_empty: 'Warning: Selected Keyfile is empty (0 B).',
       err_wrong_auth: 'Decryption failed: wrong password, wrong Keyfile, or corrupted container.',
       selftest_running: 'Running RFC 9106 Argon2id, RFC 8439, XChaCha20-Poly1305 & .edmc v1 TLV self-tests…',
-      selftest_ok: (sec) => `All 4 cryptographic checks passed in ${sec} s (RFC 9106 Argon2id, RFC 8439, XChaCha20-Poly1305, .edmc v1 Android-compatible TLV).`,
+      selftest_ok: (sec) => `All 5 cryptographic checks passed in ${sec} s (RFC 9106 & libargon2 4 MiB Argon2id, RFC 8439, XChaCha20-Poly1305, .edmc v1 TLV).`,
       hdr_valid: (info) =>
         `EdmaCrypt container (.edmc v1) • Header: ${info.headerLength} B (${info.slotCount} ${info.slotCount === 1 ? 'slot' : 'slots'})
 ` +
@@ -772,7 +772,7 @@ Restored: ${name} (${sizeStr})`
       kf_empty: 'Предупреждение: Выбранный файл ключа пуст (0 Б).',
       err_wrong_auth: 'Ошибка расшифровки: неверный пароль, неверный файл ключа или повреждённый контейнер.',
       selftest_running: 'Выполняется проверка RFC 9106 Argon2id, RFC 8439, XChaCha20-Poly1305 и .edmc v1 TLV…',
-      selftest_ok: (sec) => `Все 4 криптографические проверки пройдены за ${sec} сек. (RFC 9106 Argon2id, RFC 8439, XChaCha20-Poly1305, .edmc v1 TLV).`,
+      selftest_ok: (sec) => `Все 5 криптографических проверок пройдены за ${sec} сек. (RFC 9106 и libargon2 4 МБ Argon2id, RFC 8439, XChaCha20-Poly1305, .edmc v1 TLV).`,
       hdr_valid: (info) =>
         `Контейнер EdmaCrypt (.edmc v1) • Заголовок: ${info.headerLength} Б (${info.slotCount} ${pluralRu(info.slotCount, 'слот', 'слота', 'слотов')})
 ` +
@@ -1301,14 +1301,39 @@ Restored: ${name} (${sizeStr})`
     const addrIn = new Uint32Array(256);
     const addrOut = new Uint32Array(256);
 
+    const totalWorkBlocks = iterations * totalBlocks;
+    let processedBlocks = 0;
+
     for (let r = 0; r < iterations; r++) {
       for (let sl = 0; sl < 4; sl++) {
         for (let l = 0; l < parallelism; l++) {
           const dataIndep = (r === 0 && sl < 2);
           let addrCounter = 0;
-          let addrOffset = 256;
 
-          const startIdx = (r === 0 && sl === 0) ? 2 : 0;
+          function genNextAddressBlock() {
+            addrCounter++;
+            addrIn.fill(0);
+            addrIn[0] = r;
+            addrIn[2] = l;
+            addrIn[4] = sl;
+            addrIn[6] = totalBlocks;
+            addrIn[8] = iterations;
+            addrIn[10] = 2;
+            addrIn[12] = addrCounter;
+            argon2Compress(zeroBlk, addrIn, addrOut, false);
+            argon2Compress(zeroBlk, addrOut, addrOut, false);
+          }
+
+          let startIdx = 0;
+          if (r === 0 && sl === 0) {
+            startIdx = 2;
+            // RFC 9106 / phc-winner-argon2 / BouncyCastle: pre-generate the first address block
+            // so idx = 2 reads addrOut[2 * 2] (word 2), not word 0.
+            if (dataIndep) {
+              genNextAddressBlock();
+            }
+          }
+
           for (let idx = startIdx; idx < segmentLength; idx++) {
             const currIdx = sl * segmentLength + idx;
             const prevIdx = currIdx === 0 ? (laneBlocks - 1) : (currIdx - 1);
@@ -1317,23 +1342,13 @@ Restored: ${name} (${sizeStr})`
 
             let j1, j2;
             if (dataIndep) {
-              if (addrOffset >= 256) {
-                addrCounter++;
-                addrIn.fill(0);
-                addrIn[0] = r;
-                addrIn[2] = l;
-                addrIn[4] = sl;
-                addrIn[6] = totalBlocks;
-                addrIn[8] = iterations;
-                addrIn[10] = 2;
-                addrIn[12] = addrCounter;
-                argon2Compress(zeroBlk, addrIn, addrOut, false);
-                argon2Compress(zeroBlk, addrOut, addrOut, false);
-                addrOffset = 0;
+              const addrPos = idx & 127;
+              if (addrPos === 0) {
+                genNextAddressBlock();
               }
-              j1 = addrOut[addrOffset];
-              j2 = addrOut[addrOffset + 1];
-              addrOffset += 2;
+              const slot = addrPos << 1;
+              j1 = addrOut[slot];
+              j2 = addrOut[slot + 1];
             } else {
               j1 = mem[prevOff];
               j2 = mem[prevOff + 1];
@@ -1372,11 +1387,16 @@ Restored: ${name} (${sizeStr})`
               mem.subarray(currOff, currOff + 256),
               r > 0
             );
+
+            processedBlocks++;
+            if (onPassProgress && (processedBlocks & 2047) === 0) {
+              onPassProgress(Math.min(1, processedBlocks / totalWorkBlocks));
+              await new Promise(res => setTimeout(res, 0));
+            }
           }
         }
         if (onPassProgress) {
-          const step = r * 4 + sl + 1;
-          onPassProgress(step / (iterations * 4));
+          onPassProgress(Math.min(1, processedBlocks / totalWorkBlocks));
           await new Promise(res => setTimeout(res, 0));
         }
       }
@@ -2057,9 +2077,19 @@ Restored: ${name} (${sizeStr})`
       const tag = await deriveArgon2id(pw, salt, 32, 3, 4, 32, null, secret, assoc);
       const gotHex = Array.from(tag).map((b) => b.toString(16).padStart(2, '0')).join('');
       const expHex = '0d640df58d78766c08c037a34a8b53c9d01ef0452d75b65eb52520e96b01e659';
-      if (gotHex !== expHex) throw new Error(`Argon2id vector mismatch: ${gotHex}`);
+      if (gotHex !== expHex) throw new Error(`Argon2id RFC 9106 mismatch: ${gotHex}`);
 
-      // 2. Official RFC 8439 Section 2.8.2 ChaCha20-Poly1305 vector
+      // 2. Official libargon2 multi-block Argon2id vector (p=1, m=4096 KiB, t=1 — validates r=0, sl=0 addressing)
+      const tag4m = await deriveArgon2id(
+        new TextEncoder().encode('password'),
+        new TextEncoder().encode('somesalt'),
+        4096, 1, 1, 32
+      );
+      const got4mHex = Array.from(tag4m).map((b) => b.toString(16).padStart(2, '0')).join('');
+      const exp4mHex = 'c885b78ca85ce3a260677140728184a30addeafc8ffd64d2cbfc144440269707';
+      if (got4mHex !== exp4mHex) throw new Error(`Argon2id 4 MiB mismatch: ${got4mHex}`);
+
+      // 3. Official RFC 8439 Section 2.8.2 ChaCha20-Poly1305 vector
       const expectedSunscreen = "Ladies and Gentlemen of the class of '99: If I could offer you only one tip for the future, sunscreen would be it.";
       const rKey = hexToBytes('808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f');
       const rNonce = hexToBytes('070000004041424344454647');
@@ -2085,7 +2115,7 @@ Restored: ${name} (${sizeStr})`
       if (new TextDecoder().decode(xPt) !== expectedSunscreen) throw new Error('XChaCha20-Poly1305 vector mismatch');
 
       // 4. End-to-end Android EdmcCrypto.kt .edmc v1 TLV container vector (156B header + keyfile + cascade)
-      const miniBytes = hexToBytes('45444d430101010000040000010101100102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2001010068808182838485868788898a8b8c8d8e8f909192939495969710752561f0e5965f4d4271dd624aa7a098107bd4b646c0138f3c5e50cf4e883393718a693983942ad4894cbe3277f0759e3d22e9def9fd32e49802cca66d57133e369c72fea9b967eeef1f957b46a586000000588bfba8645c394b0689c1ba55ce05a9d00648da06afafbef0281a08d1d6f762f8df88388dbd9149f919a109f235f63a9975518246bac9a2952cc5b7315b8d9de4584995b87ea4c05c2921a9019ae185dc7efa11901ef2c3f6');
+      const miniBytes = hexToBytes('45444d430101010000040000010101100102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2001010068808182838485868788898a8b8c8d8e8f90919293949596978f88715e7615000c9587adeb04bbe9d3719563132ed90c631e16775fdfbe42e711770fcf410906ea68c14970522ef532261e2389ac4373de747d073f5a63e00b4b6db0c2e9ed97f39becc8e0f4d2cd63000000588bfba8645c394b0689c1ba55ce05a9d00648da06afafbef0281a08d1d6f762f8df88388dbd9149f919a109f235f63a9975518246bac9a2952cc5b7315b8d9de4584995b87ea4c05c2921a9019ae185dc7efa11901ef2c3f6');
       const miniKf = hexToBytes('a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedf');
       const miniHdr = parseEdmcHeader(miniBytes);
       if (!miniHdr || miniHdr.headerLength !== 156 || !miniHdr.keyfileRequired) {
