@@ -23,8 +23,8 @@
     --border: rgba(255, 255, 255, 0.10);
     --border-strong: rgba(255, 255, 255, 0.16);
     --text: #f5f5f7;
-    --text-2: rgba(235, 235, 245, 0.68);
-    --text-3: rgba(235, 235, 245, 0.42);
+    --text-2: rgba(235, 235, 245, 0.72);
+    --text-3: rgba(235, 235, 245, 0.58);
     --blue: #0a84ff;
     --blue-soft: rgba(10, 132, 255, 0.15);
     --green: #30d158;
@@ -120,6 +120,9 @@
   .nav-links a:hover, .nav-links a.active {
     color: var(--text);
     text-decoration: none;
+  }
+  .nav-links a.active {
+    font-weight: 650;
   }
 
   .lang-switch {
@@ -345,6 +348,7 @@
     color: var(--text);
     padding: 2px 6px;
     border-radius: 6px;
+    white-space: nowrap;
   }
 
   /* Legal Prose */
@@ -473,8 +477,9 @@
         <span>EdmaCrypt</span>
       </a>
       <nav class="nav-links" aria-label="Main navigation">
-        <a href="./index.html" class="active"><span data-lang="en">Overview</span><span data-lang="ru">Обзор</span></a>
-        <a href="./privacy.html"><span data-lang="en">Privacy</span><span data-lang="ru">Конфиденциальность</span></a>
+        <a href="./index.html" class="active" aria-current="page"><span data-lang="en">Overview</span><span data-lang="ru">Обзор</span></a>
+        <a href="./decrypt.html"><span data-lang="en">Decrypt</span><span data-lang="ru">Дешифратор</span></a>
+        <a href="./privacy.html"><span data-lang="en">Privacy</span><span data-lang="ru">Приватность</span></a>
         <a href="./terms.html"><span data-lang="en">Terms</span><span data-lang="ru">Условия</span></a>
         <a href="https://github.com/edmacrypt" rel="noopener noreferrer">GitHub</a>
       </nav>
@@ -490,7 +495,7 @@
       <span class="pill">
         <span class="pill-dot" aria-hidden="true"></span>
         <span data-lang="en">100% Offline • No Internet Permission • No Account</span>
-        <span data-lang="ru">100% Офлайн • Без доступа в сеть • Без регистрации</span>
+        <span data-lang="ru">100% офлайн • Без доступа в сеть • Без регистрации</span>
       </span>
       <h1>EdmaCrypt</h1>
       <p class="hero-sub" data-lang="en">
@@ -500,7 +505,11 @@
         Приватное офлайн-шифрование файлов для Android и настольных браузеров. Защищайте бэкапы, документы и личные архивы с помощью двойного каскадного шифрования и 512-битных файлов-ключей.
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/edmacrypt" rel="noopener noreferrer">
+        <a class="btn btn-primary" href="./decrypt.html">
+          <span data-lang="en">Open Offline Decryptor</span>
+          <span data-lang="ru">Открыть дешифратор</span>
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/edmacrypt" rel="noopener noreferrer">
           <span data-lang="en">View on GitHub</span>
           <span data-lang="ru">Открыть на GitHub</span>
         </a>
@@ -508,10 +517,6 @@
           <span data-lang="en">Google Play — Coming Soon</span>
           <span data-lang="ru">Google Play — Скоро</span>
         </span>
-        <a class="btn btn-secondary" href="mailto:edmacrypt@proton.me">
-          <span data-lang="en">Contact Support</span>
-          <span data-lang="ru">Связаться с поддержкой</span>
-        </a>
       </div>
     </section>
 
@@ -555,8 +560,8 @@
           <span class="card-tag">No Lock-In</span>
           <h3 data-lang="en">Portable Across Devices</h3>
           <h3 data-lang="ru">Переносимость без привязки к платформе</h3>
-          <p data-lang="en">Decrypt your containers on Android or in any desktop browser (Windows, macOS, Linux) using the standalone offline HTML tool.</p>
-          <p data-lang="ru">Расшифровывайте контейнеры на Android или в любом настольном браузере (Windows, macOS, Linux) с помощью автономного HTML-инструмента.</p>
+          <p data-lang="en">Decrypt your containers on Android or in any desktop browser (Windows, macOS, Linux) using the <a href="./decrypt.html">standalone offline HTML decryptor</a>.</p>
+          <p data-lang="ru">Расшифровывайте контейнеры на Android или в любом настольном браузере (Windows, macOS, Linux) с помощью <a href="./decrypt.html">автономного HTML-дешифратора</a>.</p>
         </article>
 
         <article class="card">
@@ -573,6 +578,12 @@
       <h2 class="section-title" data-lang="en">Cryptographic Overview (Container v1)</h2>
       <h2 class="section-title" data-lang="ru">Криптографическая спецификация (Контейнер v1)</h2>
       <div class="spec-box">
+        <div class="spec-row">
+          <span class="spec-k" data-lang="en">Container Format</span>
+          <span class="spec-k" data-lang="ru">Формат контейнера</span>
+          <span class="spec-v" data-lang="en"><code>.edmc v1</code> (156-byte extensible TLV header, 64 KB chunks)</span>
+          <span class="spec-v" data-lang="ru"><code>.edmc v1</code> (156-байтный TLV-заголовок, блоки по 64 КБ)</span>
+        </div>
         <div class="spec-row">
           <span class="spec-k" data-lang="en">Inner Cipher</span>
           <span class="spec-k" data-lang="ru">Внутренний шифр</span>
@@ -608,6 +619,7 @@
         <span data-lang="ru">© 2026 EdmaCrypt. 100% локальное шифрование файлов.</span>
       </div>
       <div class="footer-links">
+        <a href="./decrypt.html"><span data-lang="en">Offline Decryptor</span><span data-lang="ru">Офлайн-дешифратор</span></a>
         <a href="./privacy.html"><span data-lang="en">Privacy Policy</span><span data-lang="ru">Политика конфиденциальности</span></a>
         <a href="./terms.html"><span data-lang="en">Terms of Service</span><span data-lang="ru">Условия использования</span></a>
         <a href="mailto:edmacrypt@proton.me">edmacrypt@proton.me</a>
@@ -622,30 +634,57 @@
   const btnEn = document.getElementById('langEn');
   const btnRu = document.getElementById('langRu');
 
-  function setLang(lang) {
+  function updateInternalLinks(lang) {
+    const q = '?lang=' + lang;
+    document.querySelectorAll('a[href]').forEach((a) => {
+      const href = a.getAttribute('href');
+      if (!href) return;
+      if (/^\.\/(index|decrypt|privacy|terms)\.html(\?.*)?$/.test(href)) {
+        const base = href.split('?')[0];
+        a.setAttribute('href', base + q);
+      }
+    });
+  }
+
+  function setLang(lang, persist) {
     const isRu = lang === 'ru';
+    const normalized = isRu ? 'ru' : 'en';
     root.classList.toggle('lang-ru', isRu);
-    root.setAttribute('lang', isRu ? 'ru' : 'en');
+    root.setAttribute('lang', normalized);
     btnEn.classList.toggle('active', !isRu);
     btnRu.classList.toggle('active', isRu);
     btnEn.setAttribute('aria-pressed', String(!isRu));
     btnRu.setAttribute('aria-pressed', String(isRu));
-  }
-
-  btnEn.addEventListener('click', () => setLang('en'));
-  btnRu.addEventListener('click', () => setLang('ru'));
-
-  try {
-    const params = new URLSearchParams(window.location.search);
-    const q = params.get('lang');
-    if (q === 'ru' || q === 'en') {
-      setLang(q);
-    } else {
-      setLang('en');
+    updateInternalLinks(normalized);
+    if (persist) {
+      try { localStorage.setItem('edmacrypt_lang', normalized); } catch (_) {}
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('lang', normalized);
+        window.history.replaceState(null, '', url.toString());
+      } catch (_) {}
     }
-  } catch (_) {
-    setLang('en');
   }
+
+  function detectInitialLang() {
+    try {
+      const q = new URLSearchParams(window.location.search).get('lang');
+      if (q === 'ru' || q === 'en') {
+        try { localStorage.setItem('edmacrypt_lang', q); } catch (_) {}
+        return q;
+      }
+    } catch (_) {}
+    try {
+      const saved = localStorage.getItem('edmacrypt_lang');
+      if (saved === 'ru' || saved === 'en') return saved;
+    } catch (_) {}
+    return (navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'en';
+  }
+
+  btnEn.addEventListener('click', () => setLang('en', true));
+  btnRu.addEventListener('click', () => setLang('ru', true));
+
+  setLang(detectInitialLang(), false);
 })();
 </script>
 
