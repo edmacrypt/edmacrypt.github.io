@@ -3,10 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self';">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Terms of Service for EdmaCrypt (com.edmacrypt.vault), offline file encryption software.">
 <title>Terms of Service — EdmaCrypt</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
+<link rel="shortcut icon" href="./favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="manifest" href="./site.webmanifest">
 <style>
   :root {
     --bg: #000000;
@@ -89,15 +96,12 @@
   .brand-mark {
     width: 30px;
     height: 30px;
-    border-radius: 8px;
-    background: linear-gradient(145deg, #1c1c1e 0%, #0d0d0f 100%);
-    border: 1px solid var(--border-strong);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
   }
-  .brand-mark svg { width: 17px; height: 17px; }
+  .brand-mark img { width: 30px; height: 30px; display: block; }
 
   .nav-links {
     display: flex;
@@ -163,17 +167,18 @@
   }
 
   .hero-icon {
-    width: 76px;
-    height: 76px;
+    width: 80px;
+    height: 80px;
     border-radius: 20px;
-    background: linear-gradient(155deg, #252529 0%, #101012 100%);
-    border: 1px solid var(--border-strong);
+    overflow: hidden;
+    background: #0a0c10;
+    border: 1px solid rgba(255, 255, 255, 0.14);
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
     display: flex;
     align-items: center;
     justify-content: center;
   }
-  .hero-icon svg { width: 42px; height: 42px; }
+  .hero-icon img { width: 100%; height: 100%; display: block; object-fit: cover; }
 
   .pill {
     display: inline-flex;
@@ -441,22 +446,7 @@
   <header class="site-header">
     <div class="nav-inner">
       <a class="brand" href="./index.html">
-        <span class="brand-mark"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <defs>
-    <linearGradient id="edmaMetal" x1="32" y1="8" x2="32" y2="56" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#f2f2f7"/>
-      <stop offset="100%" stop-color="#8e8e93"/>
-    </linearGradient>
-    <linearGradient id="edmaShackle" x1="32" y1="8" x2="32" y2="30" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#e5e5ea"/>
-      <stop offset="100%" stop-color="#aeaeb2"/>
-    </linearGradient>
-  </defs>
-  <path d="M21 29V20.5C21 14.15 25.92 9 32 9C38.08 9 43 14.15 43 20.5V29" stroke="url(#edmaShackle)" stroke-width="6" stroke-linecap="butt"/>
-  <rect x="13" y="27" width="38" height="28" rx="7.5" fill="url(#edmaMetal)"/>
-  <circle cx="32" cy="39" r="3.5" fill="#1c1c1e"/>
-  <rect x="30.25" y="40.5" width="3.5" height="7" rx="1.75" fill="#1c1c1e"/>
-</svg></span>
+        <span class="brand-mark"><img src="./edmacrypt-logo-dark.svg" alt="" width="30" height="30" aria-hidden="true"></span>
         <span>EdmaCrypt</span>
       </a>
       <nav class="nav-links" aria-label="Main navigation">
