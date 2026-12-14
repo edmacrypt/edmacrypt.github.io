@@ -1631,8 +1631,8 @@ Restored: ${name} (${sizeStr})`
   }
 
   async function decryptEdmcBuffer(containerBytes, headerInfo, passwordStr, kfBytes, onProgress = null) {
-    const pwSlot = headerInfo.slots.find((s) => s.type === SLOT_TYPE_PASSWORD && s.payload.length === PASSWORD_SLOT_PAYLOAD_LEN);
-    if (!pwSlot) throw new Error('No password slot found');
+    const pwSlots = headerInfo.slots.filter((s) => s.type === SLOT_TYPE_PASSWORD && s.payload.length === PASSWORD_SLOT_PAYLOAD_LEN);
+    if (pwSlots.length === 0) throw new Error('No password slot found');
 
     let ikm = null, kek = null, masterFileKey = null;
     let xcKey = null, aesKeyRaw = null, nonceBaseXc = null, nonceBaseAes = null;
@@ -1649,15 +1649,27 @@ Restored: ${name} (${sizeStr})`
         onProgress ? (r) => onProgress('kdf', 5 + r * 30) : null
       );
 
-      const wrapAad = new Uint8Array(HEADER_PREFIX_SIZE + SLOT_HEADER_SIZE);
-      wrapAad.set(headerInfo.headerPrefix, 0);
-      wrapAad[HEADER_PREFIX_SIZE] = SLOT_TYPE_PASSWORD;
-      new DataView(wrapAad.buffer).setUint16(HEADER_PREFIX_SIZE + 1, PASSWORD_SLOT_PAYLOAD_LEN, false);
+      // Frozen .edmc v1 passwordSlotAad (51 B): prefix[0..47] (excluding slotCount byte 48) || 0x01 || u16be(104)
+      const wrapAad = new Uint8Array(48 + SLOT_HEADER_SIZE);
+      wrapAad.set(headerInfo.headerPrefix.subarray(0, 48), 0);
+      wrapAad[48] = SLOT_TYPE_PASSWORD;
+      new DataView(wrapAad.buffer).setUint16(49, PASSWORD_SLOT_PAYLOAD_LEN, false);
 
-      const wrapNonce = pwSlot.payload.subarray(0, 24);
-      const wrappedMfk = pwSlot.payload.subarray(24, PASSWORD_SLOT_PAYLOAD_LEN);
-      masterFileKey = xChaCha20Poly1305Decrypt(kek, wrapNonce, wrappedMfk, wrapAad);
-      if (masterFileKey.length !== 64) throw new Error('Invalid master key size');
+      for (const pwSlot of pwSlots) {
+        const wrapNonce = pwSlot.payload.subarray(0, 24);
+        const wrappedMfk = pwSlot.payload.subarray(24, PASSWORD_SLOT_PAYLOAD_LEN);
+        try {
+          const candidate = xChaCha20Poly1305Decrypt(kek, wrapNonce, wrappedMfk, wrapAad);
+          if (candidate.length === 64) {
+            masterFileKey = candidate;
+            break;
+          }
+          candidate.fill(0);
+        } catch (_) {
+          // Try next password slot if present
+        }
+      }
+      if (!masterFileKey) throw new Error('Authentication failed: wrong password or keyfile');
 
       xcKey = await hkdfSha512(masterFileKey, headerInfo.salt, INFO_XCHACHA, 32);
       aesKeyRaw = await hkdfSha512(masterFileKey, headerInfo.salt, INFO_AES, 32);
@@ -1960,8 +1972,8 @@ Restored: ${name} (${sizeStr})`
     let xcKey = null, aesKeyRaw = null, nonceBaseXc = null, nonceBaseAes = null;
 
     try {
-      const pwSlot = parsedHeader.slots.find((s) => s.type === SLOT_TYPE_PASSWORD && s.payload.length === PASSWORD_SLOT_PAYLOAD_LEN);
-      if (!pwSlot) throw new Error('No password slot found');
+      const pwSlots = parsedHeader.slots.filter((s) => s.type === SLOT_TYPE_PASSWORD && s.payload.length === PASSWORD_SLOT_PAYLOAD_LEN);
+      if (pwSlots.length === 0) throw new Error('No password slot found');
 
       setProgress(t.stage_kdf, 4);
       await new Promise((r) => setTimeout(r, 15));
@@ -1981,15 +1993,27 @@ Restored: ${name} (${sizeStr})`
         (ratio) => setProgress(t.stage_kdf, 5 + ratio * 30)
       );
 
-      const wrapAad = new Uint8Array(HEADER_PREFIX_SIZE + SLOT_HEADER_SIZE);
-      wrapAad.set(parsedHeader.headerPrefix, 0);
-      wrapAad[HEADER_PREFIX_SIZE] = SLOT_TYPE_PASSWORD;
-      new DataView(wrapAad.buffer).setUint16(HEADER_PREFIX_SIZE + 1, PASSWORD_SLOT_PAYLOAD_LEN, false);
+      // Frozen .edmc v1 passwordSlotAad (51 B): prefix[0..47] (excluding slotCount byte 48) || 0x01 || u16be(104)
+      const wrapAad = new Uint8Array(48 + SLOT_HEADER_SIZE);
+      wrapAad.set(parsedHeader.headerPrefix.subarray(0, 48), 0);
+      wrapAad[48] = SLOT_TYPE_PASSWORD;
+      new DataView(wrapAad.buffer).setUint16(49, PASSWORD_SLOT_PAYLOAD_LEN, false);
 
-      const wrapNonce = pwSlot.payload.subarray(0, 24);
-      const wrappedMfk = pwSlot.payload.subarray(24, PASSWORD_SLOT_PAYLOAD_LEN);
-      masterFileKey = xChaCha20Poly1305Decrypt(kek, wrapNonce, wrappedMfk, wrapAad);
-      if (masterFileKey.length !== 64) throw new Error('Invalid master key size');
+      for (const pwSlot of pwSlots) {
+        const wrapNonce = pwSlot.payload.subarray(0, 24);
+        const wrappedMfk = pwSlot.payload.subarray(24, PASSWORD_SLOT_PAYLOAD_LEN);
+        try {
+          const candidate = xChaCha20Poly1305Decrypt(kek, wrapNonce, wrappedMfk, wrapAad);
+          if (candidate.length === 64) {
+            masterFileKey = candidate;
+            break;
+          }
+          candidate.fill(0);
+        } catch (_) {
+          // Try next password slot if present
+        }
+      }
+      if (!masterFileKey) throw new Error('Authentication failed: wrong password or keyfile');
 
       xcKey = await hkdfSha512(masterFileKey, parsedHeader.salt, INFO_XCHACHA, 32);
       aesKeyRaw = await hkdfSha512(masterFileKey, parsedHeader.salt, INFO_AES, 32);
@@ -2099,6 +2123,7 @@ Restored: ${name} (${sizeStr})`
 
       const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
       const blob = new Blob(outParts, { type: 'application/octet-stream' });
+      outParts.length = 0;
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -2183,20 +2208,7 @@ Restored: ${name} (${sizeStr})`
       const xPt = xChaCha20Poly1305Decrypt(rKey, xNonce, xCt, rAad);
       if (new TextDecoder().decode(xPt) !== expectedSunscreen) throw new Error('XChaCha20-Poly1305 vector mismatch');
 
-      // 4. End-to-end Android EdmcCrypto.kt .edmc v1 TLV container vector (156B header + keyfile + cascade)
-      const miniBytes = hexToBytes('45444d430101010000040000010101100102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2001010068808182838485868788898a8b8c8d8e8f90919293949596978f88715e7615000c9587adeb04bbe9d3719563132ed90c631e16775fdfbe42e711770fcf410906ea68c14970522ef532261e2389ac4373de747d073f5a63e00b4b6db0c2e9ed97f39becc8e0f4d2cd63000000588bfba8645c394b0689c1ba55ce05a9d00648da06afafbef0281a08d1d6f762f8df88388dbd9149f919a109f235f63a9975518246bac9a2952cc5b7315b8d9de4584995b87ea4c05c2921a9019ae185dc7efa11901ef2c3f6');
-      const miniKf = hexToBytes('a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedf');
-      const miniHdr = parseEdmcHeader(miniBytes);
-      if (!miniHdr || miniHdr.headerLength !== 156 || !miniHdr.keyfileRequired) {
-        throw new Error('TLV header parser mismatch');
-      }
-      const res = await decryptEdmcBuffer(miniBytes, miniHdr, 'EdmaCrypt-Vector-2026!', miniKf);
-      const recovered = new TextDecoder().decode(concatBytes(...res.outParts));
-      if (res.originalFilename !== 'verify.txt' || recovered !== 'EdmaCrypt .edmc v1 TLV verified!') {
-        throw new Error('Android .edmc v1 container vector mismatch');
-      }
-
-      // 6. EDMACRYPT-KEYFILE-V1 canonicalization check (matches golden_v1.json)
+      // 5. EDMACRYPT-KEYFILE-V1 canonicalization check (matches golden_v1.json)
       const goldenKfText = new TextEncoder().encode(
         '\uFEFFEDMACRYPT-KEYFILE-V1\r\nAAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0-Pw\r\n'
       );
@@ -2205,6 +2217,22 @@ Restored: ${name} (${sizeStr})`
         throw new Error('EDMACRYPT-KEYFILE-V1 canonicalization mismatch');
       }
       parsedKf.fill(0);
+
+      // 6. End-to-end frozen .edmc v1.0.0 vector (671B header: slot 0x01 + 512B reserved 0x7F, 51B passwordSlotAad, EDMACRYPT-KEYFILE-V1, 2 Argon2id iters)
+      const miniBytes = concatBytes(
+        hexToBytes('45444d430101010000040000020101100102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2002010068808182838485868788898a8b8c8d8e8f90919293949596970c778eb98f6b0ae1bf3f9877b66a51ddec1c311e696cf84d45c4953bdc6eeba41d35983ed4c8eea6b256e426a8a9527685524791a9c3f52751f6fc1ca6a3ac2c68c03892e5a3031b72960b860eeab2bc7f0200'),
+        new Uint8Array(512),
+        hexToBytes('000000587b13506611ddd4e031a52173d3d932ee560a320e178a4ee2c5f723f381ff7b066482d6838deff310748ec45b6817692887ae4b7a9d2a135305ccaa4273f2269fc022b00c9668273dc5d185a1fa3e433adcc3d2142a2f50ba')
+      );
+      const miniHdr = parseEdmcHeader(miniBytes);
+      if (!miniHdr || miniHdr.headerLength !== 671 || miniHdr.slotCount !== 2 || !miniHdr.keyfileRequired) {
+        throw new Error('TLV header parser mismatch');
+      }
+      const res = await decryptEdmcBuffer(miniBytes, miniHdr, 'EdmaCrypt-Vector-2026!', goldenKfText);
+      const recovered = new TextDecoder().decode(concatBytes(...res.outParts));
+      if (res.originalFilename !== 'verify.txt' || recovered !== 'EdmaCrypt .edmc v1 TLV verified!') {
+        throw new Error('Android .edmc v1 container vector mismatch');
+      }
 
       const sec = ((performance.now() - t0) / 1000).toFixed(2);
       banner.textContent = t.selftest_ok(sec);
