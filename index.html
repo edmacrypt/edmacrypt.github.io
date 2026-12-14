@@ -499,10 +499,10 @@
       </span>
       <h1>EdmaCrypt</h1>
       <p class="hero-sub" data-lang="en">
-        Private, offline file encryption for Android and desktop browsers. Protect backups, documents, and personal archives with authenticated cascade cryptography and optional 512-bit Keyfiles.
+        Private, offline file encryption for Android and desktop browsers. Protect backups, documents, and personal archives with authenticated cascade cryptography and optional 512-bit keyfiles.
       </p>
       <p class="hero-sub" data-lang="ru">
-        Приватное офлайн-шифрование файлов для Android и настольных браузеров. Защищайте бэкапы, документы и личные архивы с помощью двойного каскадного шифрования и 512-битных файлов-ключей.
+        Приватное офлайн-шифрование файлов для Android и настольных браузеров. Защищайте резервные копии, документы и личные архивы с помощью двойного каскадного шифрования и 512-битных файлов ключа.
       </p>
       <div class="cta-row">
         <a class="btn btn-primary" href="./decrypt.html">
@@ -543,9 +543,9 @@
         <article class="card">
           <span class="card-tag">Two-Factor Key</span>
           <h3 data-lang="en">Password + 512-bit Keyfile</h3>
-          <h3 data-lang="ru">Пароль + 512-битный Keyfile</h3>
-          <p data-lang="en">Combine your master passphrase with a 512-bit Keyfile stored separately from your backups for strong defense-in-depth.</p>
-          <p data-lang="ru">Объединяйте мастер-пароль с 512-битным файлом-ключом, хранящимся отдельно от облачных резервных копий.</p>
+          <h3 data-lang="ru">Пароль + 512-битный файл ключа</h3>
+          <p data-lang="en">Combine your password or passphrase with a 512-bit keyfile stored separately from your backups for strong defense-in-depth.</p>
+          <p data-lang="ru">Объединяйте пароль с 512-битным файлом ключа, хранящимся отдельно от резервных копий.</p>
         </article>
 
         <article class="card">
@@ -553,7 +553,7 @@
           <h3 data-lang="en">Hidden Names &amp; Size Padding</h3>
           <h3 data-lang="ru">Скрытие имён и маскировка размера</h3>
           <p data-lang="en">Original filenames are encrypted inside the container. Output containers receive randomized names and optional CSPRNG padding.</p>
-          <p data-lang="ru">Исходные имена файлов шифруются внутри контейнера. Наружу выдаётся случайное имя, а размер выравнивается криптостойким padding.</p>
+          <p data-lang="ru">Исходные имена файлов шифруются внутри контейнера. Наружу выдаётся случайное имя, а случайное дополнение (padding) скрывает точный размер файла.</p>
         </article>
 
         <article class="card">
@@ -566,10 +566,10 @@
 
         <article class="card">
           <span class="card-tag">Verifiable</span>
-          <h3 data-lang="en">Built-in RFC 8439 Self-Test</h3>
-          <h3 data-lang="ru">Встроенный крипто-тест RFC 8439</h3>
-          <p data-lang="en">Verify cryptographic primitives, full encrypt/decrypt round-trips, and 1-bit tamper detection directly inside the app.</p>
-          <p data-lang="ru">Проверяйте тестовые векторы RFC 8439, полный цикл шифрования и обнаружение подмены 1 бита прямо внутри приложения.</p>
+          <h3 data-lang="en">Built-in Cryptographic Self-Test</h3>
+          <h3 data-lang="ru">Встроенная криптографическая самопроверка</h3>
+          <p data-lang="en">Verify official RFC 8439 &amp; RFC 9106 test vectors, full encrypt/decrypt round-trips, and 1-bit tamper detection directly inside the app.</p>
+          <p data-lang="ru">Проверяйте эталонные векторы RFC 8439 и RFC 9106 (Argon2id), полный цикл шифрования и обнаружение подмены 1 бита прямо в приложении.</p>
         </article>
       </div>
     </section>
@@ -581,8 +581,8 @@
         <div class="spec-row">
           <span class="spec-k" data-lang="en">Container Format</span>
           <span class="spec-k" data-lang="ru">Формат контейнера</span>
-          <span class="spec-v" data-lang="en"><code>.edmc v1</code> (156-byte extensible TLV header, 64 KB chunks)</span>
-          <span class="spec-v" data-lang="ru"><code>.edmc v1</code> (156-байтный TLV-заголовок, блоки по 64 КБ)</span>
+          <span class="spec-v" data-lang="en"><code>.edmc v1</code> (671-byte extensible TLV header, 64 KB chunks)</span>
+          <span class="spec-v" data-lang="ru"><code>.edmc v1</code> (расширяемый TLV-заголовок 671 Б, блоки по 64 КБ)</span>
         </div>
         <div class="spec-row">
           <span class="spec-k" data-lang="en">Inner Cipher</span>
