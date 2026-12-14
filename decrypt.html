@@ -2114,7 +2114,8 @@ Restored: ${name} (${sizeStr})`
       smoothReveal($('resultOkBanner'));
     } catch (err) {
       $('progressWrap').classList.add('hidden');
-      $('resultErrBanner').textContent = t.err_wrong_auth;
+      const detail = err && err.message ? `${err.name || 'Error'}: ${err.message}` : String(err || 'Unknown error');
+      $('resultErrBanner').textContent = `${t.err_wrong_auth} [${detail}]`;
       $('resultErrBanner').classList.remove('hidden');
       smoothReveal($('resultErrBanner'));
     } finally {
